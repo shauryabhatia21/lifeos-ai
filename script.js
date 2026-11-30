@@ -1,5 +1,5 @@
 /* =========================================================
-   LifeOS AI — Personal Productivity Web Application
+   LifeOS AI — Next-Gen Personal Productivity Workspace
    Pure HTML5 + CSS3 + Vanilla JavaScript (Beginner-Friendly)
    All user data is stored locally in browser localStorage.
    ========================================================= */
@@ -16,7 +16,7 @@ function today() {
   return new Date().toLocaleDateString("en-CA");
 }
 
-// Shifts a YYYY-MM-DD date string by "daysOffset" days (e.g. -6 for 7 days ago)
+// Shifts a YYYY-MM-DD date string by "daysOffset" days
 function shiftDate(baseDateStr, daysOffset) {
   var parts = baseDateStr.split("-");
   var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
@@ -59,16 +59,38 @@ function showToast(message) {
   }, 3000);
 }
 
-// Formats plain/markdown-like AI responses safely into HTML
+// Formats plain/markdown-like AI responses safely into readable HTML
 function formatAIText(text) {
   var safe = esc(text);
+  safe = safe.replace(/^###\s+(.+)$/gm, "<strong>$1</strong>");
   safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
   return safe;
 }
 
+// Soft synthesized chime when Pomodoro finishes (no external audio needed)
+function playSoftChime() {
+  try {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    var ctx = new AudioCtx();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 660;
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  } catch (err) {
+    // Ignore if audio playback is blocked
+  }
+}
+
 // ---------------------------------------------------------
-// 2. DEMO DATA & THEME MANAGEMENT
+// 2. DEMO DATA, THEME & ACCENT MANAGEMENT
 // ---------------------------------------------------------
 function initDemo(force) {
   if (!force && localStorage.getItem("lifeos_ready") === "1") return;
@@ -96,7 +118,7 @@ function initDemo(force) {
       type: "Professional",
       date: shiftDate(t, 14),
       milestones: [
-        { id: 1, text: "Design clean UI layout", done: true },
+        { id: 1, text: "Design glassmorphism UI layout", done: true },
         { id: 2, text: "Connect Gemini AI & Scanner", done: true },
         { id: 3, text: "Deploy live on GitHub Pages", done: false },
         { id: 4, text: "Add project screenshots", done: false }
@@ -108,7 +130,7 @@ function initDemo(force) {
       type: "Personal",
       date: shiftDate(t, 20),
       milestones: [
-        { id: 1, text: "Solve 15 beginner problems", done: true },
+        { id: 1, text: "Solve 15 array problems", done: true },
         { id: 2, text: "Build 3 mini web apps", done: false },
         { id: 3, text: "Review JavaScript DOM concepts", done: false }
       ]
@@ -136,23 +158,33 @@ function initDemo(force) {
 }
 
 function setTheme(themeName) {
-  var theme = themeName === "dark" ? "dark" : "light";
+  var theme = themeName === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", theme);
   localStorage.setItem("lifeos_theme", theme);
+
   var btn = $("themeToggleBtn");
   if (btn) btn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+
   if ($("sec-analytics") && $("sec-analytics").style.display === "block") {
     renderAnalytics();
   }
 }
 
 function toggleTheme() {
-  var current = document.documentElement.getAttribute("data-theme") || "light";
+  var current = document.documentElement.getAttribute("data-theme") || "dark";
   setTheme(current === "dark" ? "light" : "dark");
 }
 
+function setAccent(accentName) {
+  var allowed = ["indigo", "emerald", "cyan", "rose"];
+  var accent = allowed.indexOf(accentName) !== -1 ? accentName : "indigo";
+  document.documentElement.setAttribute("data-accent", accent);
+  localStorage.setItem("lifeos_accent", accent);
+  showToast("Accent updated to " + accent);
+}
+
 // ---------------------------------------------------------
-// 3. NAVIGATION, AUTH & LIVE CLOCK
+// 3. NAVIGATION, AUTH, USER CARD & COMMAND PALETTE
 // ---------------------------------------------------------
 var SECTION_TITLES = {
   dashboard: "Dashboard",
@@ -165,6 +197,14 @@ var SECTION_TITLES = {
   analytics: "Analytics",
   settings: "Settings"
 };
+
+function updateSidebarUserCard() {
+  var user = load("lifeos_user", { name: "Student", email: "Local Workspace" });
+  var name = user.name || "Student";
+  if ($("sidebarUser")) $("sidebarUser").textContent = name;
+  if ($("sidebarEmail")) $("sidebarEmail").textContent = user.email || "Local Workspace";
+  if ($("userAvatar")) $("userAvatar").textContent = name.charAt(0).toUpperCase();
+}
 
 function openAuthModal() {
   var user = load("lifeos_user", { name: "", email: "" });
@@ -182,7 +222,7 @@ function demoLogin() {
   localStorage.setItem("lifeos_in", "1");
   closeAuthModal();
   launchAppShell();
-  showToast("Logged in with demo workspace!");
+  showToast("Logged into Demo Workspace!");
 }
 
 function logout() {
@@ -195,8 +235,7 @@ function logout() {
 function launchAppShell() {
   $("landingPage").style.display = "none";
   $("appPage").style.display = "flex";
-  var user = load("lifeos_user", { name: "Student" });
-  if ($("sidebarUser")) $("sidebarUser").textContent = "👤 " + (user.name || "Student");
+  updateSidebarUserCard();
   showSection("dashboard");
 }
 
@@ -253,10 +292,94 @@ function updateLiveClock() {
   }
 }
 
+// Command Palette (Ctrl+K / Cmd+K Quick Launcher)
+var cmdMatches = [];
+var cmdSelectedIdx = 0;
+
+function openCmdPalette() {
+  $("cmdModal").style.display = "flex";
+  $("cmdSearchInput").value = "";
+  cmdSelectedIdx = 0;
+  renderCmdResults();
+  setTimeout(function () { $("cmdSearchInput").focus(); }, 20);
+}
+
+function closeCmdPalette() {
+  $("cmdModal").style.display = "none";
+}
+
+function renderCmdResults() {
+  var q = ($("cmdSearchInput").value || "").trim().toLowerCase();
+  var actions = [
+    { label: "📊 Open Dashboard", tag: "Page", fn: function () { showSection("dashboard"); } },
+    { label: "✅ Open Smart Tasks", tag: "Page", fn: function () { showSection("tasks"); } },
+    { label: "🎯 Open Goal Management", tag: "Page", fn: function () { showSection("goals"); } },
+    { label: "🔥 Open Habit Tracker", tag: "Page", fn: function () { showSection("habits"); } },
+    { label: "💰 Open Finance (₹)", tag: "Page", fn: function () { showSection("finance"); } },
+    { label: "📷 Open Smart AI Scanner", tag: "Page", fn: function () { showSection("scanner"); } },
+    { label: "✨ Open AI Assistant", tag: "Page", fn: function () { showSection("ai"); } },
+    { label: "📈 Open Analytics Charts", tag: "Page", fn: function () { showSection("analytics"); } },
+    { label: "⚙️ Open Settings & API Key", tag: "Page", fn: function () { showSection("settings"); } },
+    { label: "🌓 Toggle Light / Dark Theme", tag: "Action", fn: function () { toggleTheme(); } },
+    { label: "📥 Export JSON Backup", tag: "Action", fn: function () { exportAllData(); } }
+  ];
+
+  cmdMatches = actions.filter(function (a) {
+    return !q || a.label.toLowerCase().indexOf(q) !== -1;
+  });
+
+  if (q) {
+    cmdMatches.push({
+      label: '✨ Ask LifeOS AI: "' + $("cmdSearchInput").value.trim() + '"',
+      tag: "Gemini",
+      fn: function () {
+        var prompt = $("cmdSearchInput").value.trim();
+        showSection("ai");
+        askAI(prompt);
+      }
+    });
+  }
+
+  if (cmdSelectedIdx >= cmdMatches.length) cmdSelectedIdx = 0;
+
+  $("cmdResults").innerHTML = cmdMatches.map(function (item, idx) {
+    return '<button type="button" class="cmd-item ' + (idx === cmdSelectedIdx ? "selected" : "") +
+      '" onclick="runCmdAction(' + idx + ')">' +
+      "<span>" + esc(item.label) + "</span>" +
+      "<kbd>" + esc(item.tag) + "</kbd>" +
+      "</button>";
+  }).join("");
+}
+
+function runCmdAction(index) {
+  var item = cmdMatches[index];
+  closeCmdPalette();
+  if (item && typeof item.fn === "function") item.fn();
+}
+
+function handleCmdKey(event) {
+  if (event.key === "Escape") {
+    closeCmdPalette();
+  } else if (event.key === "ArrowDown") {
+    event.preventDefault();
+    if (cmdMatches.length) cmdSelectedIdx = (cmdSelectedIdx + 1) % cmdMatches.length;
+    renderCmdResults();
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    if (cmdMatches.length) cmdSelectedIdx = (cmdSelectedIdx - 1 + cmdMatches.length) % cmdMatches.length;
+    renderCmdResults();
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    runCmdAction(cmdSelectedIdx);
+  }
+}
+
 // ---------------------------------------------------------
-// 4. MODULE 1: PERSONAL DASHBOARD & POMODORO TIMER
+// 4. MODULE 1: PERSONAL DASHBOARD & SVG POMODORO TIMER
 // ---------------------------------------------------------
+var POMO_CIRCUMFERENCE = 364.42; // 2 * PI * 58
 var pomoMode = "focus";
+var pomoTotalSeconds = 25 * 60;
 var pomoSeconds = 25 * 60;
 var pomoInterval = null;
 
@@ -269,14 +392,22 @@ function formatPomoTime(totalSec) {
 function updatePomoUI() {
   if ($("pomoDisplay")) $("pomoDisplay").textContent = formatPomoTime(pomoSeconds);
   if ($("pomoSessions")) $("pomoSessions").textContent = String(load("lifeos_pomo_sessions", 0));
-  if ($("pomoFocusBtn")) $("pomoFocusBtn").className = "btn btn-sm " + (pomoMode === "focus" ? "btn-blue" : "");
-  if ($("pomoBreakBtn")) $("pomoBreakBtn").className = "btn btn-sm " + (pomoMode === "break" ? "btn-blue" : "");
+  if ($("pomoFocusBtn")) $("pomoFocusBtn").className = "seg-btn " + (pomoMode === "focus" ? "active" : "");
+  if ($("pomoBreakBtn")) $("pomoBreakBtn").className = "seg-btn " + (pomoMode === "break" ? "active" : "");
+  if ($("pomoStateLabel")) $("pomoStateLabel").textContent = pomoMode === "focus" ? "FOCUS SESSION" : "BREAK TIME";
+
+  var ring = $("pomoRingProgress");
+  if (ring && pomoTotalSeconds > 0) {
+    var fraction = pomoSeconds / pomoTotalSeconds;
+    ring.style.strokeDashoffset = String(POMO_CIRCUMFERENCE * (1 - fraction));
+  }
 }
 
 function setPomoMode(mode) {
   pausePomodoro();
   pomoMode = mode === "break" ? "break" : "focus";
-  pomoSeconds = pomoMode === "break" ? 5 * 60 : 25 * 60;
+  pomoTotalSeconds = pomoMode === "break" ? 5 * 60 : 25 * 60;
+  pomoSeconds = pomoTotalSeconds;
   updatePomoUI();
 }
 
@@ -289,13 +420,14 @@ function startPomodoro() {
       return;
     }
     pausePomodoro();
+    playSoftChime();
     if (pomoMode === "focus") {
       var sessions = Number(load("lifeos_pomo_sessions", 0)) + 1;
       save("lifeos_pomo_sessions", sessions);
       showToast("Focus session complete! Take a 5-minute break.");
       setPomoMode("break");
     } else {
-      showToast("Break finished! Ready for next focus session.");
+      showToast("Break finished! Ready for the next session.");
       setPomoMode("focus");
     }
   }, 1000);
@@ -335,21 +467,23 @@ function renderDashboard() {
   $("dBalance").textContent = "₹" + fin.balance;
   $("dGoals").textContent = String(goals.length);
 
-  // Combine pending tasks & active goals sorted by soonest date
   var upcoming = [];
   pendingTasks.forEach(function (task) {
-    upcoming.push({ label: "Task: " + task.title, date: task.due || t, meta: task.priority || "Medium" });
+    upcoming.push({ label: task.title, kind: "Task", date: task.due || t, meta: task.priority || "Medium" });
   });
   goals.forEach(function (goal) {
     var pct = getGoalProgress(goal);
     if (pct < 100) {
-      upcoming.push({ label: "Goal: " + goal.title, date: goal.date || t, meta: pct + "% done" });
+      upcoming.push({ label: goal.title, kind: "Goal", date: goal.date || t, meta: pct + "%" });
     }
   });
   upcoming.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
 
   $("dashDeadlines").innerHTML = upcoming.slice(0, 5).map(function (item) {
-    return "<li><b>" + esc(item.label) + "</b> <span class='muted'>(" + esc(item.date) + " • " + esc(item.meta) + ")</span></li>";
+    return "<li>" +
+      '<div><b>' + esc(item.label) + '</b> <span class="badge">' + esc(item.kind) + "</span></div>" +
+      '<span class="muted">' + esc(item.date) + " • " + esc(item.meta) + "</span>" +
+      "</li>";
   }).join("") || "<li class='muted'>No upcoming deadlines! You are all caught up.</li>";
 
   updateLiveClock();
@@ -359,6 +493,17 @@ function renderDashboard() {
 // ---------------------------------------------------------
 // 5. MODULE 2: SMART TASK MANAGER + VOICE INPUT
 // ---------------------------------------------------------
+function setTaskStatusFilter(status, btnEl) {
+  $("tFilter").value = status;
+  var pills = $("taskFilterPills");
+  if (pills) {
+    var buttons = pills.querySelectorAll(".seg-btn");
+    for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove("active");
+  }
+  if (btnEl) btnEl.classList.add("active");
+  renderTasks();
+}
+
 function renderTasks() {
   var statusFilter = $("tFilter").value;
   var catFilter = $("tCatFilter").value;
@@ -374,13 +519,13 @@ function renderTasks() {
   $("taskBody").innerHTML = list.map(function (t) {
     var pClass = t.priority === "High" ? "badge-high" : t.priority === "Low" ? "badge-low" : "badge-med";
     return "<tr>" +
-      '<td><input type="checkbox" style="width:auto;margin:0;" ' + (t.done ? "checked" : "") + ' onchange="toggleTask(' + t.id + ')"></td>' +
-      '<td class="' + (t.done ? "done-text" : "") + '">' + esc(t.title) + "</td>" +
+      '<td><input type="checkbox" style="width:auto;margin:0;accent-color:var(--accent);" ' + (t.done ? "checked" : "") + ' onchange="toggleTask(' + t.id + ')"></td>' +
+      '<td class="' + (t.done ? "done-text" : "") + '"><b>' + esc(t.title) + "</b></td>" +
       '<td><span class="badge">' + esc(t.category || "Personal") + "</span></td>" +
       '<td><span class="badge ' + pClass + '">' + esc(t.priority || "Medium") + "</span></td>" +
-      "<td>" + esc(t.due) + "</td>" +
-      '<td><button class="btn btn-sm" onclick="editTask(' + t.id + ')">Edit</button> ' +
-      '<button class="btn btn-red" onclick="deleteTask(' + t.id + ')">Delete</button></td>' +
+      '<td class="muted">' + esc(t.due) + "</td>" +
+      '<td><div class="quick-actions"><button class="btn btn-glass btn-sm" onclick="editTask(' + t.id + ')">Edit</button>' +
+      '<button class="btn btn-red" onclick="deleteTask(' + t.id + ')">Delete</button></div></td>' +
       "</tr>";
   }).join("") || '<tr><td colspan="6" class="muted">No matching tasks found.</td></tr>';
 }
@@ -401,7 +546,7 @@ function editTask(id) {
   $("tPriority").value = task.priority || "Medium";
   $("tDate").value = task.due || today();
   $("tSubmitBtn").textContent = "Update Task";
-  $("tCancelEdit").style.display = "inline-block";
+  $("tCancelEdit").style.display = "inline-flex";
   $("tTitle").focus();
 }
 
@@ -420,7 +565,6 @@ function deleteTask(id) {
   showToast("Task deleted");
 }
 
-// Voice-to-Task using Browser Web Speech API
 function startVoiceTask() {
   var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
@@ -471,25 +615,25 @@ function renderGoals() {
       return "<li>" +
         '<label><input type="checkbox" ' + (m.done ? "checked" : "") + ' onchange="toggleMilestone(' + g.id + "," + m.id + ')">' +
         '<span class="' + (m.done ? "done-text" : "") + '">' + esc(m.text) + "</span></label>" +
-        '<button type="button" class="btn btn-sm" onclick="deleteMilestone(' + g.id + "," + m.id + ')">✕</button>' +
+        '<button type="button" class="btn btn-glass btn-sm" onclick="deleteMilestone(' + g.id + "," + m.id + ')">✕</button>' +
         "</li>";
     }).join("") || "<li class='muted'>No milestones yet. Add one below!</li>";
 
-    return '<div class="card">' +
-      '<div class="sec-head" style="margin-bottom:6px;">' +
+    return '<div class="glass-card">' +
+      '<div class="card-head">' +
       "<h3>" + esc(g.title) + "</h3>" +
       '<span class="badge">' + esc(g.type || "Personal") + "</span>" +
       "</div>" +
       '<p class="muted">Target: ' + esc(g.date) + " • <b>" + pct + "% Complete</b></p>" +
       '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
       '<ul class="milestone-list">' + msHtml + "</ul>" +
-      '<div class="row" style="margin-top:8px;">' +
-      '<input type="text" id="msInput-' + g.id + '" placeholder="Add milestone..." style="margin-bottom:0;">' +
-      '<button type="button" class="btn btn-sm btn-blue" onclick="addMilestone(' + g.id + ')">+ Step</button>' +
+      '<div class="row" style="margin-top:10px;">' +
+      '<input type="text" id="msInput-' + g.id + '" placeholder="Add milestone..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();addMilestone(' + g.id + ');}">' +
+      '<button type="button" class="btn btn-primary btn-sm" onclick="addMilestone(' + g.id + ')">+ Step</button>' +
       '<button type="button" class="btn btn-red" onclick="deleteGoal(' + g.id + ')">Delete</button>' +
       "</div>" +
       "</div>";
-  }).join("") || '<div class="card muted">No goals created yet. Add your first goal above!</div>';
+  }).join("") || '<div class="glass-card muted">No goals created yet. Add your first goal above!</div>';
 }
 
 function addMilestone(goalId) {
@@ -587,19 +731,19 @@ function renderHabits() {
         esc(d.label) + "<br>" + (isDone ? "✓" : "·") + "</button>";
     }).join("");
 
-    return '<div class="card">' +
-      '<div class="sec-head" style="margin-bottom:6px;">' +
+    return '<div class="glass-card">' +
+      '<div class="card-head">' +
       "<h3>" + esc(h.name) + "</h3>" +
       '<span class="badge">' + esc(h.frequency || "Daily") + "</span>" +
       "</div>" +
       "<p>Current Streak: <b>🔥 " + streak + " day(s)</b></p>" +
       '<div class="week-strip">' + stripHtml + "</div>" +
       '<div class="quick-actions">' +
-      '<button type="button" class="btn ' + (doneToday ? "" : "btn-blue") + '" onclick="toggleHabitDate(' + h.id + ",'" + t + '\')">' + (doneToday ? "✓ Done Today" : "Mark Done Today") + "</button>" +
+      '<button type="button" class="btn ' + (doneToday ? "btn-glass" : "btn-primary") + '" onclick="toggleHabitDate(' + h.id + ",'" + t + '\')">' + (doneToday ? "✓ Completed Today" : "Mark Done Today") + "</button>" +
       '<button type="button" class="btn btn-red" onclick="deleteHabit(' + h.id + ')">Delete</button>' +
       "</div>" +
       "</div>";
-  }).join("") || '<div class="card muted">No habits yet. Start building a daily streak!</div>';
+  }).join("") || '<div class="glass-card muted">No habits yet. Start building a daily streak!</div>';
 }
 
 function toggleHabitDate(habitId, dateStr) {
@@ -673,17 +817,19 @@ function renderFinance() {
 
   var pctBudget = fin.budget > 0 ? Math.min(100, Math.round((fin.expense / fin.budget) * 100)) : 0;
   $("budgetBarFill").style.width = pctBudget + "%";
-  $("budgetBarFill").style.background = fin.budget > 0 && fin.expense > fin.budget ? "var(--red)" : "var(--primary)";
+  $("budgetBarFill").style.background = fin.budget > 0 && fin.expense > fin.budget
+    ? "var(--red)"
+    : "linear-gradient(90deg, var(--accent), var(--accent-2))";
 
   var remainingBudget = fin.budget - fin.expense;
-  $("budgetText").textContent = "Monthly Budget: ₹" + fin.budget + " | Spent: ₹" + fin.expense +
-    (fin.budget > 0 ? " | Budget Left: ₹" + remainingBudget : "");
+  $("budgetText").textContent = "Monthly Budget: ₹" + fin.budget + " • Spent: ₹" + fin.expense +
+    (fin.budget > 0 ? " • Remaining Budget: ₹" + remainingBudget : "");
   $("budgetAlert").style.display = fin.budget > 0 && fin.expense > fin.budget ? "block" : "none";
 
   $("catBars").innerHTML = Object.keys(fin.cats).map(function (c) {
     var pct = fin.expense ? Math.round((fin.cats[c] / fin.expense) * 100) : 0;
     var isTop = c === fin.topCat;
-    return '<div style="margin-bottom:10px;">' +
+    return '<div style="margin-bottom:12px;">' +
       "<p>" + esc(c) + ": <b>₹" + fin.cats[c] + "</b> (" + pct + "%)" +
       (isTop ? ' <span class="badge badge-high">🔥 Highest Spend</span>' : "") + "</p>" +
       '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;' + (isTop ? "background:var(--red);" : "") + '"></div></div>' +
@@ -691,11 +837,12 @@ function renderFinance() {
   }).join("") || '<p class="muted">No expenses logged yet.</p>';
 
   $("txBody").innerHTML = list.slice().reverse().map(function (tx) {
+    var sign = tx.type === "income" ? "+" : "-";
     return "<tr>" +
-      "<td>" + esc(tx.name) + "</td>" +
+      "<td><b>" + esc(tx.name) + "</b></td>" +
       '<td><span class="badge">' + esc(tx.cat) + "</span></td>" +
       "<td>" + esc(tx.type) + "</td>" +
-      '<td class="' + (tx.type === "income" ? "green" : "red") + '">₹' + tx.amount + "</td>" +
+      '<td class="' + (tx.type === "income" ? "text-green" : "text-red") + '"><b>' + sign + "₹" + tx.amount + "</b></td>" +
       '<td><button class="btn btn-red" onclick="deleteTx(' + tx.id + ')">Delete</button></td>' +
       "</tr>";
   }).join("") || '<tr><td colspan="5" class="muted">No transactions yet.</td></tr>';
@@ -718,16 +865,15 @@ var scannedTasksDraft = [];
 
 function setScannerMode(mode) {
   scannerMode = mode === "notes" ? "notes" : "bill";
-  $("scanModeBill").className = "btn " + (scannerMode === "bill" ? "btn-blue" : "");
-  $("scanModeNotes").className = "btn " + (scannerMode === "notes" ? "btn-blue" : "");
+  $("scanModeBill").className = "seg-btn " + (scannerMode === "bill" ? "active" : "");
+  $("scanModeNotes").className = "seg-btn " + (scannerMode === "notes" ? "active" : "");
   $("scanModeDesc").textContent = scannerMode === "bill"
     ? "Upload a bill or capture a photo to extract ₹ amount, merchant, and category into Finance."
     : "Upload handwritten notes or a printed list to turn items directly into Tasks.";
   $("scanResultBox").style.display = "none";
 }
 
-function handleScanFile(event) {
-  var file = event.target.files && event.target.files[0];
+function loadScanImageFile(file) {
   if (!file) return;
   var reader = new FileReader();
   reader.onload = function (e) {
@@ -739,6 +885,11 @@ function handleScanFile(event) {
   reader.readAsDataURL(file);
 }
 
+function handleScanFile(event) {
+  var file = event.target.files && event.target.files[0];
+  loadScanImageFile(file);
+}
+
 async function startCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     showToast("Camera requires HTTPS or localhost. Use Upload Image instead.");
@@ -748,8 +899,8 @@ async function startCamera() {
     cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
     $("scanVideo").srcObject = cameraStream;
     $("scanVideo").style.display = "block";
-    $("captureBtn").style.display = "inline-block";
-    $("stopCamBtn").style.display = "inline-block";
+    $("captureBtn").style.display = "inline-flex";
+    $("stopCamBtn").style.display = "inline-flex";
     $("scanPreviewImg").style.display = "none";
   } catch (err) {
     showToast("Unable to access camera. Please use Upload Image.");
@@ -811,6 +962,7 @@ async function runGeminiScan(forceDemo) {
   var btn = $("runScanBtn");
   btn.disabled = true;
   btn.textContent = "⏳ Scanning with Gemini...";
+  if ($("scanBeamOverlay")) $("scanBeamOverlay").style.display = "block";
 
   try {
     var split = scanImageDataUrl.split(",");
@@ -840,6 +992,7 @@ async function runGeminiScan(forceDemo) {
   } finally {
     btn.disabled = false;
     btn.textContent = "✨ Scan with Gemini Vision";
+    if ($("scanBeamOverlay")) $("scanBeamOverlay").style.display = "none";
   }
 }
 
@@ -852,11 +1005,11 @@ function showBillScanResult(data) {
   }).join("");
 
   $("scanResultContent").innerHTML =
-    '<div class="row">' +
+    '<div class="form-grid">' +
     '<input type="text" id="scannedBillTitle" value="' + esc(data.title) + '" placeholder="Merchant / Item">' +
     '<input type="number" id="scannedBillAmt" value="' + esc(data.amount) + '" min="1" step="0.01" placeholder="Amount ₹">' +
     '<select id="scannedBillCat">' + opts + "</select>" +
-    '<button type="button" class="btn btn-blue" onclick="saveScannedBill()">💰 Add to Finance</button>' +
+    '<button type="button" class="btn btn-primary" onclick="saveScannedBill()">💰 Add to Finance</button>' +
     "</div>";
 }
 
@@ -887,11 +1040,11 @@ function showNotesScanResult(tasks) {
 
   $("scanResultContent").innerHTML = tasks.map(function (t, i) {
     return '<div class="row" style="margin-bottom:8px;">' +
-      '<input type="checkbox" id="scanTaskCheck-' + i + '" checked style="width:auto;flex:0;">' +
+      '<input type="checkbox" id="scanTaskCheck-' + i + '" checked style="width:auto;flex:0;accent-color:var(--accent);">' +
       '<input type="text" id="scanTaskTitle-' + i + '" value="' + esc(t.title) + '">' +
       '<span class="badge">' + esc(t.priority || "Medium") + " • " + esc(t.category || "Study") + "</span>" +
       "</div>";
-  }).join("") + '<button type="button" class="btn btn-blue" onclick="saveScannedTasks()">✅ Add Selected to Tasks</button>';
+  }).join("") + '<button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="saveScannedTasks()">✅ Add Selected to Tasks</button>';
 }
 
 function saveScannedTasks() {
@@ -943,7 +1096,6 @@ function buildUserDataContext() {
   });
 }
 
-// Local real-data assistant when no Gemini API key is configured
 function getAIDataAnswer(query) {
   var q = String(query || "").toLowerCase();
   var tasks = load("lifeos_tasks", []).filter(function (t) { return !t.done; });
@@ -1014,9 +1166,37 @@ async function callGeminiAPI(userPrompt, base64Image, mimeType) {
     : "No response received from Gemini.";
 }
 
+function copyAIMessage(index) {
+  var chat = load("lifeos_ai_chat", []);
+  var msg = chat[index];
+  if (!msg) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg.text).then(function () {
+      showToast("Copied response to clipboard!");
+    }).catch(function () {
+      showToast("Unable to copy automatically.");
+    });
+  } else {
+    showToast("Copy supported in HTTPS/modern browsers.");
+  }
+}
+
 function renderAI() {
   var apiKey = (localStorage.getItem("lifeos_gemini_key") || "").trim();
-  $("aiKeyStatus").textContent = apiKey ? "✅ Gemini 2.5 Flash Connected" : "⚡ Offline Data Mode (Add Key in Settings)";
+  $("aiKeyStatus").textContent = apiKey ? "✅ Gemini 2.5 Flash Live" : "⚡ Offline Data Mode (Add Key in Settings)";
+
+  var tasks = load("lifeos_tasks", []).filter(function (t) { return !t.done; });
+  var goals = load("lifeos_goals", []);
+  var habits = load("lifeos_habits", []);
+  var fin = getFinanceTotals(load("lifeos_transactions", []), load("lifeos_budget", 0));
+
+  if ($("aiContextChips")) {
+    $("aiContextChips").innerHTML =
+      '<span class="badge">' + tasks.length + " Pending Tasks</span>" +
+      '<span class="badge">' + goals.length + " Active Goals</span>" +
+      '<span class="badge">' + habits.length + " Habits</span>" +
+      '<span class="badge">Balance ₹' + fin.balance + "</span>";
+  }
 
   var chat = load("lifeos_ai_chat", []);
   if (!chat.length) {
@@ -1024,9 +1204,12 @@ function renderAI() {
     save("lifeos_ai_chat", chat);
   }
 
-  $("aiChatLog").innerHTML = chat.map(function (m) {
+  $("aiChatLog").innerHTML = chat.map(function (m, idx) {
+    var copyBtn = m.role === "ai"
+      ? '<div><button type="button" class="copy-msg-btn" onclick="copyAIMessage(' + idx + ')">📋 Copy</button></div>'
+      : "";
     return '<div class="chat-msg ' + (m.role === "user" ? "chat-user" : "chat-ai") + '">' +
-      formatAIText(m.text) + "</div>";
+      formatAIText(m.text) + copyBtn + "</div>";
   }).join("");
   $("aiChatLog").scrollTop = $("aiChatLog").scrollHeight;
 }
@@ -1049,7 +1232,7 @@ async function askAI(prompt) {
   }
 
   $("aiSendBtn").disabled = true;
-  $("aiSendBtn").textContent = "...";
+  $("aiSendBtn").textContent = "Thinking...";
   try {
     var fullPrompt = "You are LifeOS AI, a concise personal productivity assistant. Currency is INR (₹). " +
       "Use the user's real data below to answer accurately and practically:\n" +
@@ -1084,6 +1267,29 @@ function destroyChart(id) {
 }
 
 function renderAnalytics() {
+  var tasks = load("lifeos_tasks", []);
+  var doneTasks = tasks.filter(function (t) { return t.done; }).length;
+  var taskRate = tasks.length ? Math.round((doneTasks / tasks.length) * 100) : 0;
+
+  var fin = getFinanceTotals(load("lifeos_transactions", []), load("lifeos_budget", 0));
+  var budgetRate = fin.budget > 0 ? Math.round((fin.expense / fin.budget) * 100) : 0;
+
+  var days = getLast7Days();
+  var habits = load("lifeos_habits", []);
+  var totalChecks = 0;
+  var habitCounts = days.map(function (d) {
+    var count = habits.filter(function (h) {
+      return Array.isArray(h.history) && h.history.indexOf(d.date) !== -1;
+    }).length;
+    totalChecks += count;
+    return count;
+  });
+  var habitRate = habits.length ? Math.round((totalChecks / (habits.length * 7)) * 100) : 0;
+
+  if ($("aTaskRate")) $("aTaskRate").textContent = taskRate + "%";
+  if ($("aBudgetRate")) $("aBudgetRate").textContent = budgetRate + "%";
+  if ($("aHabitRate")) $("aHabitRate").textContent = habitRate + "%";
+
   if (typeof Chart === "undefined") {
     $("chartOfflineNote").style.display = "block";
     return;
@@ -1091,11 +1297,10 @@ function renderAnalytics() {
   $("chartOfflineNote").style.display = "none";
 
   var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  var textColor = isDark ? "#e2e8f0" : "#334155";
-  var gridColor = isDark ? "rgba(148,163,184,0.15)" : "rgba(15,23,42,0.08)";
+  var textColor = isDark ? "#cbd5e1" : "#334155";
+  var gridColor = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
 
   // 1) Expense Breakdown Doughnut Chart
-  var fin = getFinanceTotals(load("lifeos_transactions", []), load("lifeos_budget", 0));
   var catLabels = Object.keys(fin.cats);
   var catValues = catLabels.map(function (c) { return fin.cats[c]; });
   if (!catLabels.length) { catLabels = ["No Expenses"]; catValues = [1]; }
@@ -1107,18 +1312,19 @@ function renderAnalytics() {
       labels: catLabels,
       datasets: [{
         data: catValues,
-        backgroundColor: ["#2563eb", "#16a34a", "#d97706", "#dc2626", "#7c3aed", "#0891b2"]
+        borderWidth: 0,
+        backgroundColor: ["#6366f1", "#10b981", "#f59e0b", "#f43f5e", "#06b6d4", "#a855f7"]
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: textColor } } }
+      cutout: "66%",
+      plugins: { legend: { position: "bottom", labels: { color: textColor, padding: 14 } } }
     }
   });
 
   // 2) Task Completion by Category Bar Chart
-  var tasks = load("lifeos_tasks", []);
   var taskCats = ["Study", "Work", "Personal"];
   var doneCounts = taskCats.map(function (c) {
     return tasks.filter(function (t) { return (t.category || "Personal") === c && t.done; }).length;
@@ -1133,8 +1339,8 @@ function renderAnalytics() {
     data: {
       labels: taskCats,
       datasets: [
-        { label: "Completed", data: doneCounts, backgroundColor: "#16a34a" },
-        { label: "Pending", data: pendingCounts, backgroundColor: "#2563eb" }
+        { label: "Completed", data: doneCounts, backgroundColor: "#10b981", borderRadius: 6 },
+        { label: "Pending", data: pendingCounts, backgroundColor: "#6366f1", borderRadius: 6 }
       ]
     },
     options: {
@@ -1149,14 +1355,6 @@ function renderAnalytics() {
   });
 
   // 3) 7-Day Habit Consistency Chart
-  var days = getLast7Days();
-  var habits = load("lifeos_habits", []);
-  var habitCounts = days.map(function (d) {
-    return habits.filter(function (h) {
-      return Array.isArray(h.history) && h.history.indexOf(d.date) !== -1;
-    }).length;
-  });
-
   destroyChart("habitChart");
   chartInstances.habitChart = new Chart($("habitChart").getContext("2d"), {
     type: "bar",
@@ -1166,7 +1364,7 @@ function renderAnalytics() {
         label: "Habits Completed",
         data: habitCounts,
         backgroundColor: "#f59e0b",
-        borderRadius: 6
+        borderRadius: 8
       }]
     },
     options: {
@@ -1239,20 +1437,47 @@ function exportAllData() {
 function resetSampleData() {
   if (!confirm("Reset all Tasks, Goals, Habits, and Finance entries to sample demo data?")) return;
   initDemo(true);
+  updateSidebarUserCard();
   showToast("Sample demo data restored!");
   showSection("dashboard");
 }
 
 // ---------------------------------------------------------
-// 13. STARTUP & EVENT BINDINGS
+// 13. STARTUP, DRAG-AND-DROP & EVENT BINDINGS
 // ---------------------------------------------------------
 if (typeof window !== "undefined") {
   initDemo(false);
-  setTheme(localStorage.getItem("lifeos_theme") || "light");
+  setTheme(localStorage.getItem("lifeos_theme") || "dark");
+  document.documentElement.setAttribute("data-accent", localStorage.getItem("lifeos_accent") || "indigo");
 
   $("tDate").value = today();
   $("gDate").value = shiftDate(today(), 7);
   setInterval(updateLiveClock, 1000);
+
+  // Global Ctrl+K / Cmd+K shortcut for Command Palette
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        if ($("appPage").style.display === "flex") {
+          e.preventDefault();
+          openCmdPalette();
+        }
+      }
+    });
+  }
+
+  // Drag & Drop support on Smart Scanner
+  var dz = $("dropZone");
+  if (dz && dz.addEventListener) {
+    dz.addEventListener("dragover", function (e) { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", function () { dz.classList.remove("dragover"); });
+    dz.addEventListener("drop", function (e) {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      loadScanImageFile(file);
+    });
+  }
 
   $("loginForm").onsubmit = function (e) {
     e.preventDefault();
@@ -1380,7 +1605,7 @@ if (typeof window !== "undefined") {
     var email = $("sEmail").value.trim();
     if (!name || !email) return;
     save("lifeos_user", { name: name, email: email });
-    $("sidebarUser").textContent = "👤 " + name;
+    updateSidebarUserCard();
     showToast("Profile saved!");
   };
 
@@ -1395,7 +1620,6 @@ if (typeof window !== "undefined") {
     showToast("Gemini API key saved locally!");
   };
 
-  // Restore session if already logged in
   if (localStorage.getItem("lifeos_in") === "1") {
     launchAppShell();
   }

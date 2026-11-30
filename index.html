@@ -1,212 +1,409 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark" data-accent="indigo">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LifeOS AI — Smart Personal Productivity</title>
+  <title>LifeOS AI — Next-Gen Personal Productivity Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- Chart.js CDN for the Analytics Page -->
+  <!-- Chart.js CDN for Interactive Analytics -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+
+  <!-- Ambient Aurora Backdrop -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
 
   <!-- Toast Notification Container -->
   <div id="toastBox" class="toast-box" aria-live="polite"></div>
 
   <!-- =========================================================
-       1. LANDING PAGE
+       1. LANDING PAGE (FLAGSHIP PRODUCT SHOWCASE)
        ========================================================= -->
   <div id="landingPage">
-    <nav class="navbar">
+    <header class="navbar glass-nav">
       <div class="brand-wrap">
-        <span class="brand-dot">✦</span>
-        <b class="logo">LifeOS AI</b>
+        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </span>
+        <span class="logo">LifeOS <em>AI</em></span>
       </div>
-      <div class="nav-actions">
-        <button class="btn btn-ghost" onclick="toggleTheme()" title="Switch Light/Dark Theme">🌓 Theme</button>
-        <button class="btn" onclick="openAuthModal()">Login / Sign Up</button>
-        <button class="btn btn-blue" onclick="demoLogin()">Launch Demo</button>
-      </div>
-    </nav>
+      <nav class="nav-actions">
+        <button class="btn btn-ghost" onclick="toggleTheme()" id="landingThemeBtn" title="Switch Light/Dark Theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <span>Theme</span>
+        </button>
+        <button class="btn btn-glass" onclick="openAuthModal()">Sign In</button>
+        <button class="btn btn-primary" onclick="demoLogin()">
+          <span>Launch Demo</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+        </button>
+      </nav>
+    </header>
 
-    <section class="hero">
-      <span class="hero-badge">✨ AI-Powered Student &amp; Personal OS</span>
-      <h1>Organize Tasks, Goals, Habits, Finance &amp; AI in One Place</h1>
-      <p>Built with pure HTML5, CSS3, and Vanilla JavaScript. Run everything offline in your browser with localStorage, or connect your Google Gemini API key for live AI assistance and smart receipt/notes scanning.</p>
-      <div class="hero-cta">
-        <button class="btn btn-blue btn-lg" onclick="openAuthModal()">Get Started / Launch App</button>
-        <button class="btn btn-lg" onclick="demoLogin()">Try Instant Demo</button>
-      </div>
-    </section>
+    <main class="landing-main">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="hero-pill">
+            <span class="live-dot"></span>
+            Powered by Google Gemini Vision &amp; LocalStorage
+          </span>
+          <h1>Your Entire Student &amp; Personal Life, <span class="gradient-text">Intelligently Unified.</span></h1>
+          <p class="hero-sub">Plan tasks by voice, track milestones and 7-day habits, control your monthly ₹ budget, scan receipts with Gemini Vision, and visualize progress — all in one ultra-fast zero-build workspace.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" onclick="openAuthModal()">
+              <span>Get Started Free</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+            </button>
+            <button class="btn btn-glass btn-lg" onclick="demoLogin()">Try Instant Demo Workspace</button>
+          </div>
+          <div class="hero-metrics">
+            <div><strong>9</strong><span>Built-in Modules</span></div>
+            <div><strong>₹ INR</strong><span>Budget Engine</span></div>
+            <div><strong>Gemini 2.5</strong><span>AI + Vision Scan</span></div>
+            <div><strong>100%</strong><span>Browser Native</span></div>
+          </div>
+        </div>
 
-    <section class="landing-cards">
-      <div class="card feature-card">
-        <h3>📊 Dashboard &amp; Pomodoro</h3>
-        <p>Live clock, productivity summary cards, upcoming deadlines, and a built-in 25/5 focus timer.</p>
-      </div>
-      <div class="card feature-card">
-        <h3>🎤 Voice Smart Tasks</h3>
-        <p>Manage priorities, categories, and deadlines — or speak tasks hands-free with Web Speech API.</p>
-      </div>
-      <div class="card feature-card">
-        <h3>🎯 Goals &amp; Milestones</h3>
-        <p>Create Personal &amp; Professional goals broken into checkable milestones with auto progress bars.</p>
-      </div>
-      <div class="card feature-card">
-        <h3>🔥 7-Day Habit Tracker</h3>
-        <p>Track daily &amp; weekly habits, build streaks, and view your 7-day consistency visual.</p>
-      </div>
-      <div class="card feature-card">
-        <h3>💰 Finance Manager (₹)</h3>
-        <p>Track INR income &amp; expenses, monthly budget warnings, and top spending categories.</p>
-      </div>
-      <div class="card feature-card">
-        <h3>📷 Gemini Smart Scanner</h3>
-        <p>Scan bills into Finance or handwritten notes into Tasks using camera/upload + Gemini Vision.</p>
-      </div>
-      <div class="card feature-card">
-        <h3>🤖 Real-Data AI Assistant</h3>
-        <p>Reads your actual tasks, goals, habits, and budget to create daily plans and advice.</p>
-      </div>
-      <div class="card feature-card">
-        <h3>📈 Chart.js Analytics</h3>
-        <p>Interactive charts for expenses, weekly tasks, and habit consistency plus JSON backup.</p>
-      </div>
-    </section>
+        <!-- Interactive Visual Workspace Preview -->
+        <div class="hero-preview glass-card" aria-hidden="true">
+          <div class="preview-window-bar">
+            <div class="traffic-dots"><i></i><i></i><i></i></div>
+            <span>lifeos.workspace / dashboard</span>
+            <span class="preview-chip">● Live AI</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-kpis">
+              <div class="p-kpi"><span>Pending Tasks</span><strong>3 High</strong></div>
+              <div class="p-kpi"><span>Monthly Balance</span><strong class="text-green">₹3,781</strong></div>
+              <div class="p-kpi"><span>Habit Streak</span><strong class="text-amber">🔥 3 Days</strong></div>
+            </div>
+            <div class="preview-split">
+              <div class="p-box">
+                <div class="p-box-title">🍅 Focus Timer</div>
+                <div class="p-timer">25:00</div>
+                <div class="p-bar"><div></div></div>
+              </div>
+              <div class="p-box">
+                <div class="p-box-title">✨ Gemini Insights</div>
+                <p>"Finish your Web Dev Project first. You have ₹1,281 left in this month's budget."</p>
+              </div>
+            </div>
+            <div class="preview-scan-strip">
+              <span>📷 Receipt Scanned: <b>Campus Cafe • ₹245 (Food)</b></span>
+              <span class="badge badge-low">+ Added</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bento Features Showcase -->
+      <section class="bento-section">
+        <div class="bento-head">
+          <h2>Everything You Need, Built Like a Pro Suite</h2>
+          <p class="muted">Zero frameworks, zero installs — pure HTML5, CSS3, Vanilla JS &amp; Chart.js ready to inspect or present.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="glass-card bento-card bento-wide">
+            <div class="bento-icon icon-blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            </div>
+            <h3>Command Dashboard &amp; SVG Pomodoro</h3>
+            <p>Dynamic greeting, live clock, deadline radar, quick actions, and a smooth circular 25/5 Pomodoro focus ring.</p>
+          </article>
+
+          <article class="glass-card bento-card">
+            <div class="bento-icon icon-purple">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </div>
+            <h3>Voice-to-Task Manager</h3>
+            <p>Create, edit, filter, and search tasks by priority &amp; category, or speak tasks hands-free via Web Speech API.</p>
+          </article>
+
+          <article class="glass-card bento-card">
+            <div class="bento-icon icon-emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <h3>Milestones &amp; 7-Day Habits</h3>
+            <p>Break goals into checkable steps with auto progress bars, and track streaks across a 7-day consistency grid.</p>
+          </article>
+
+          <article class="glass-card bento-card">
+            <div class="bento-icon icon-amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"/></svg>
+            </div>
+            <h3>INR Finance &amp; Budget Guard</h3>
+            <p>Track income and ₹ expenses, highlight top-spending categories, and catch overspending before it happens.</p>
+          </article>
+
+          <article class="glass-card bento-card bento-wide">
+            <div class="bento-icon icon-cyan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </div>
+            <h3>Gemini Vision Smart Scanner + Real-Data AI</h3>
+            <p>Drop a bill photo to auto-log expenses, scan handwritten notes into tasks, and chat with Gemini using your real data.</p>
+          </article>
+
+          <article class="glass-card bento-card">
+            <div class="bento-icon icon-rose">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            </div>
+            <h3>Chart.js Analytics &amp; JSON Backup</h3>
+            <p>Interactive Doughnut &amp; Bar visualizations plus 1-click JSON export and Light/Dark glass themes.</p>
+          </article>
+        </div>
+      </section>
+    </main>
   </div>
 
   <!-- =========================================================
        2. LOGIN / SIGNUP MODAL
        ========================================================= -->
   <div id="authModal" class="modal-backdrop" style="display:none;">
-    <div class="modal-card card">
+    <div class="modal-card glass-card">
       <div class="modal-head">
-        <h2>Welcome to LifeOS AI</h2>
+        <div class="brand-wrap">
+          <span class="brand-mark">✦</span>
+          <h2>Sign In to LifeOS AI</h2>
+        </div>
         <button class="icon-btn" onclick="closeAuthModal()" aria-label="Close modal">✕</button>
       </div>
-      <p class="muted" style="margin-bottom:14px;">Enter your name and email to personalize your workspace (saved locally in your browser).</p>
+      <p class="muted" style="margin-bottom:16px;">Personalize your workspace. Everything is saved locally in your browser's <code>localStorage</code>.</p>
       <form id="loginForm">
-        <label for="userNameInput">Your Name</label>
+        <label for="userNameInput">Full Name</label>
         <input type="text" id="userNameInput" placeholder="e.g. Shaurya Bhatia" required>
         <label for="userEmailInput">Email Address</label>
         <input type="email" id="userEmailInput" placeholder="you@example.com" required>
-        <button type="submit" class="btn btn-blue" style="width:100%; margin-top:8px;">Save &amp; Launch App</button>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Save &amp; Enter Workspace</button>
       </form>
-      <button class="btn" style="width:100%; margin-top:8px;" onclick="demoLogin()">Quick Demo Login</button>
+      <div class="divider-or"><span>or</span></div>
+      <button class="btn btn-glass" style="width:100%;" onclick="demoLogin()">Launch Instant Demo Workspace</button>
     </div>
   </div>
 
   <!-- =========================================================
-       3. MAIN APP SHELL (PERSISTENT SIDEBAR + RESPONSIVE NAV)
+       3. COMMAND PALETTE MODAL (CTRL+K / CMD+K)
+       ========================================================= -->
+  <div id="cmdModal" class="modal-backdrop" style="display:none;" onclick="if(event.target===this) closeCmdPalette()">
+    <div class="cmd-card glass-card">
+      <div class="cmd-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="cmdSearchInput" placeholder="Jump to page, toggle theme, or ask AI..." oninput="renderCmdResults()" onkeydown="handleCmdKey(event)">
+        <kbd>ESC</kbd>
+      </div>
+      <div id="cmdResults" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. MAIN APP SHELL (SIDEBAR + GLASS TOPBAR + RESPONSIVE)
        ========================================================= -->
   <div id="appPage" class="app-box" style="display:none;">
     <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
 
-    <aside id="sidebar" class="sidebar">
+    <aside id="sidebar" class="sidebar glass-sidebar">
       <div class="sidebar-top">
         <div class="sidebar-brand">
           <div class="brand-wrap">
-            <span class="brand-dot">✦</span>
-            <h2 class="logo">LifeOS AI</h2>
+            <span class="brand-mark">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </span>
+            <span class="logo">LifeOS <em>AI</em></span>
           </div>
           <button class="icon-btn mobile-only" onclick="toggleMobileSidebar(false)" aria-label="Close menu">✕</button>
         </div>
+
+        <button type="button" class="cmd-trigger-btn" onclick="openCmdPalette()">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Quick Search
+          </span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <div class="nav-group-label">WORKSPACE</div>
         <nav class="side-nav" aria-label="Main navigation">
-          <a href="#" id="link-dashboard" onclick="showSection('dashboard'); return false;">📊 Dashboard</a>
-          <a href="#" id="link-tasks" onclick="showSection('tasks'); return false;">✅ Tasks</a>
-          <a href="#" id="link-goals" onclick="showSection('goals'); return false;">🎯 Goals</a>
-          <a href="#" id="link-habits" onclick="showSection('habits'); return false;">🔥 Habits</a>
-          <a href="#" id="link-finance" onclick="showSection('finance'); return false;">💰 Finance (₹)</a>
-          <a href="#" id="link-scanner" onclick="showSection('scanner'); return false;">📷 Smart Scanner</a>
-          <a href="#" id="link-ai" onclick="showSection('ai'); return false;">🤖 AI Assistant</a>
-          <a href="#" id="link-analytics" onclick="showSection('analytics'); return false;">📈 Analytics</a>
-          <a href="#" id="link-settings" onclick="showSection('settings'); return false;">⚙️ Settings</a>
+          <a href="#" id="link-dashboard" onclick="showSection('dashboard'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="#" id="link-tasks" onclick="showSection('tasks'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Smart Tasks</span>
+          </a>
+          <a href="#" id="link-goals" onclick="showSection('goals'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>Goals</span>
+          </a>
+          <a href="#" id="link-habits" onclick="showSection('habits'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <span>Habits</span>
+          </a>
+          <a href="#" id="link-finance" onclick="showSection('finance'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-8"/></svg>
+            <span>Finance (₹)</span>
+          </a>
+
+          <div class="nav-group-label">INTELLIGENCE</div>
+          <a href="#" id="link-scanner" onclick="showSection('scanner'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>Smart Scanner</span>
+          </a>
+          <a href="#" id="link-ai" onclick="showSection('ai'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span>AI Assistant</span>
+          </a>
+          <a href="#" id="link-analytics" onclick="showSection('analytics'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>Analytics</span>
+          </a>
+          <a href="#" id="link-settings" onclick="showSection('settings'); return false;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            <span>Settings</span>
+          </a>
         </nav>
       </div>
 
       <div class="sidebar-bottom">
-        <div class="user-pill" id="sidebarUser">👤 Student</div>
-        <button class="btn" style="width:100%; margin-bottom:6px;" onclick="resetSampleData()">🔄 Reset Demo</button>
-        <button class="btn" style="width:100%;" onclick="logout()">🚪 Logout</button>
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">S</div>
+          <div class="user-meta">
+            <strong id="sidebarUser">Student</strong>
+            <small id="sidebarEmail">Local Workspace</small>
+          </div>
+        </div>
+        <div class="sidebar-footer-btns">
+          <button class="btn btn-glass btn-sm" onclick="resetSampleData()" title="Reset demo data">↺ Reset</button>
+          <button class="btn btn-glass btn-sm" onclick="logout()" title="Return to landing">Logout</button>
+        </div>
       </div>
     </aside>
 
     <div class="main-wrap">
       <!-- Top App Header -->
-      <header class="topbar">
+      <header class="topbar glass-topbar">
         <div class="topbar-left">
           <button class="icon-btn mobile-only" onclick="toggleMobileSidebar(true)" aria-label="Open menu">☰</button>
-          <h2 id="pageTitle">Dashboard</h2>
+          <div>
+            <div class="breadcrumb-eyebrow">LIFEOS WORKSPACE</div>
+            <h2 id="pageTitle">Dashboard</h2>
+          </div>
         </div>
         <div class="topbar-right">
+          <button class="icon-btn mobile-only" onclick="openCmdPalette()" aria-label="Search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
           <span id="liveClock" class="clock-pill">--:--</span>
-          <button class="btn btn-sm" onclick="toggleTheme()" id="themeToggleBtn">🌙 Dark</button>
-          <button class="btn btn-blue btn-sm" onclick="showSection('ai')">✨ Ask AI</button>
+          <button class="btn btn-glass btn-sm" onclick="toggleTheme()" id="themeToggleBtn">☀️ Light</button>
+          <button class="btn btn-primary btn-sm" onclick="showSection('ai')">
+            <span>✨ Ask AI</span>
+          </button>
         </div>
       </header>
 
       <main class="main">
 
         <!-- =====================================================
-             MODULE 1: PERSONAL DASHBOARD + POMODORO
+             MODULE 1: PERSONAL DASHBOARD + POMODORO RING
              ===================================================== -->
         <section id="sec-dashboard" class="sec">
-          <div class="dash-banner card">
-            <div>
+          <div class="dash-banner glass-card">
+            <div class="dash-banner-text">
+              <span class="badge">● ACTIVE SESSION</span>
               <h1 id="welcomeText">Welcome!</h1>
               <p id="dashDate" class="muted">Loading date...</p>
             </div>
             <div class="quick-actions">
-              <button class="btn btn-blue btn-sm" onclick="showSection('tasks')">+ Task</button>
-              <button class="btn btn-sm" onclick="showSection('goals')">+ Goal</button>
-              <button class="btn btn-sm" onclick="showSection('habits')">+ Habit</button>
-              <button class="btn btn-sm" onclick="showSection('finance')">+ Expense</button>
-              <button class="btn btn-sm" onclick="showSection('scanner')">📷 Scan</button>
+              <button class="btn btn-primary btn-sm" onclick="showSection('tasks')">+ New Task</button>
+              <button class="btn btn-glass btn-sm" onclick="showSection('goals')">+ Goal</button>
+              <button class="btn btn-glass btn-sm" onclick="showSection('habits')">+ Habit</button>
+              <button class="btn btn-glass btn-sm" onclick="showSection('finance')">+ ₹ Entry</button>
+              <button class="btn btn-glass btn-sm" onclick="showSection('scanner')">📷 Scan</button>
             </div>
           </div>
 
-          <div class="grid">
-            <div class="card stat-card">
-              <small>Pending Tasks</small>
+          <div class="kpi-grid">
+            <div class="glass-card stat-card">
+              <div class="stat-top">
+                <span>Pending Tasks</span>
+                <span class="stat-icon icon-blue">✓</span>
+              </div>
               <h2 id="dTasks">0</h2>
+              <small class="muted">Across Study, Work &amp; Personal</small>
             </div>
-            <div class="card stat-card">
-              <small>Habit Completion Today</small>
+
+            <div class="glass-card stat-card">
+              <div class="stat-top">
+                <span>Habit Completion</span>
+                <span class="stat-icon icon-amber">🔥</span>
+              </div>
               <h2 id="dHabitPct">0%</h2>
+              <small class="muted">Completed today</small>
             </div>
-            <div class="card stat-card">
-              <small>Monthly Balance</small>
+
+            <div class="glass-card stat-card">
+              <div class="stat-top">
+                <span>Monthly Balance</span>
+                <span class="stat-icon icon-emerald">₹</span>
+              </div>
               <h2 id="dBalance">₹0</h2>
+              <small class="muted">Net Income minus Expense</small>
             </div>
-            <div class="card stat-card">
-              <small>Active Goals</small>
+
+            <div class="glass-card stat-card">
+              <div class="stat-top">
+                <span>Active Goals</span>
+                <span class="stat-icon icon-purple">◎</span>
+              </div>
               <h2 id="dGoals">0</h2>
+              <small class="muted">Tracked with milestones</small>
             </div>
           </div>
 
           <div class="two-col">
             <!-- Upcoming Deadlines -->
-            <div class="card">
-              <h3>📅 Upcoming Deadlines</h3>
-              <ul id="dashDeadlines" class="simple-list"></ul>
+            <div class="glass-card">
+              <div class="card-head">
+                <h3>📅 Upcoming Deadlines</h3>
+                <button class="btn btn-ghost btn-sm" onclick="showSection('tasks')">View All &rarr;</button>
+              </div>
+              <ul id="dashDeadlines" class="deadline-list"></ul>
             </div>
 
-            <!-- Built-in Mini Pomodoro Focus Timer -->
-            <div class="card pomo-card">
+            <!-- Pro Mini Pomodoro Focus Timer with SVG Ring -->
+            <div class="glass-card pomo-card">
               <div class="pomo-head">
-                <h3>🍅 Pomodoro Focus Timer</h3>
-                <div class="pomo-modes">
-                  <button type="button" id="pomoFocusBtn" class="btn btn-sm btn-blue" onclick="setPomoMode('focus')">Focus 25m</button>
-                  <button type="button" id="pomoBreakBtn" class="btn btn-sm" onclick="setPomoMode('break')">Break 5m</button>
+                <h3>🍅 Focus Timer</h3>
+                <div class="segmented">
+                  <button type="button" id="pomoFocusBtn" class="seg-btn active" onclick="setPomoMode('focus')">Focus 25m</button>
+                  <button type="button" id="pomoBreakBtn" class="seg-btn" onclick="setPomoMode('break')">Break 5m</button>
                 </div>
               </div>
-              <div class="pomo-clock" id="pomoDisplay">25:00</div>
-              <div class="pomo-controls">
-                <button type="button" id="pomoStartBtn" class="btn btn-blue" onclick="startPomodoro()">▶ Start</button>
-                <button type="button" class="btn" onclick="pausePomodoro()">⏸ Pause</button>
-                <button type="button" class="btn" onclick="resetPomodoro()">↺ Reset</button>
+
+              <div class="pomo-ring-wrap">
+                <svg class="pomo-svg" viewBox="0 0 140 140">
+                  <circle class="pomo-track" cx="70" cy="70" r="58"></circle>
+                  <circle class="pomo-progress" id="pomoRingProgress" cx="70" cy="70" r="58"></circle>
+                </svg>
+                <div class="pomo-center">
+                  <div class="pomo-clock" id="pomoDisplay">25:00</div>
+                  <small id="pomoStateLabel" class="muted">FOCUS SESSION</small>
+                </div>
               </div>
-              <p class="muted" style="margin-top:10px; text-align:center;">Completed Sessions: <b id="pomoSessions">0</b></p>
+
+              <div class="pomo-controls">
+                <button type="button" id="pomoStartBtn" class="btn btn-primary" onclick="startPomodoro()">▶ Start</button>
+                <button type="button" class="btn btn-glass" onclick="pausePomodoro()">⏸ Pause</button>
+                <button type="button" class="btn btn-glass" onclick="resetPomodoro()">↺ Reset</button>
+              </div>
+              <p class="muted" style="margin-top:12px; text-align:center;">Completed Sessions Today: <b id="pomoSessions">0</b></p>
             </div>
           </div>
         </section>
@@ -216,33 +413,43 @@
              ===================================================== -->
         <section id="sec-tasks" class="sec" style="display:none;">
           <div class="sec-head">
-            <h1>Smart Task Manager</h1>
-            <button type="button" id="voiceTaskBtn" class="btn" onclick="startVoiceTask()">🎤 Voice-to-Task</button>
+            <div>
+              <h1>Smart Task Manager</h1>
+              <p class="muted">Organize priorities, deadlines, categories, or speak tasks with Voice Input.</p>
+            </div>
+            <button type="button" id="voiceTaskBtn" class="btn btn-glass" onclick="startVoiceTask()">🎤 Voice-to-Task</button>
           </div>
 
-          <div class="card">
-            <form id="taskForm" class="row">
+          <div class="glass-card">
+            <form id="taskForm" class="form-grid">
               <input type="hidden" id="tEditId" value="">
-              <input type="text" id="tTitle" placeholder="Task title (or click Voice-to-Task)..." required>
+              <input type="text" id="tTitle" placeholder="What needs to be done? (or use Voice-to-Task)" required class="span-2">
               <select id="tCategory">
                 <option value="Study">Study</option>
                 <option value="Work">Work</option>
                 <option value="Personal">Personal</option>
               </select>
               <select id="tPriority">
-                <option value="High">High</option>
-                <option value="Medium" selected>Medium</option>
-                <option value="Low">Low</option>
+                <option value="High">High Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="Low">Low Priority</option>
               </select>
               <input type="date" id="tDate" required>
-              <button type="submit" id="tSubmitBtn" class="btn btn-blue">Add Task</button>
-              <button type="button" id="tCancelEdit" class="btn" style="display:none;" onclick="cancelTaskEdit()">Cancel</button>
+              <div class="form-actions">
+                <button type="submit" id="tSubmitBtn" class="btn btn-primary">Add Task</button>
+                <button type="button" id="tCancelEdit" class="btn btn-glass" style="display:none;" onclick="cancelTaskEdit()">Cancel</button>
+              </div>
             </form>
           </div>
 
-          <div class="card">
+          <div class="glass-card">
             <div class="filter-bar">
-              <select id="tFilter" onchange="renderTasks()">
+              <div class="segmented" id="taskFilterPills">
+                <button type="button" class="seg-btn active" onclick="setTaskStatusFilter('all', this)">All</button>
+                <button type="button" class="seg-btn" onclick="setTaskStatusFilter('pending', this)">Pending</button>
+                <button type="button" class="seg-btn" onclick="setTaskStatusFilter('done', this)">Completed</button>
+              </div>
+              <select id="tFilter" onchange="renderTasks()" style="display:none;">
                 <option value="all">All Status</option>
                 <option value="pending">Pending</option>
                 <option value="done">Completed</option>
@@ -255,11 +462,12 @@
               </select>
               <input type="text" id="tSearch" placeholder="Search tasks..." oninput="renderTasks()">
             </div>
+
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Done</th>
+                    <th style="width:44px;">Done</th>
                     <th>Task</th>
                     <th>Category</th>
                     <th>Priority</th>
@@ -277,16 +485,22 @@
              MODULE 3: GOAL MANAGEMENT (WITH MILESTONES)
              ===================================================== -->
         <section id="sec-goals" class="sec" style="display:none;">
-          <h1>Goal Management</h1>
-          <div class="card">
-            <form id="goalForm" class="row">
-              <input type="text" id="gTitle" placeholder="Goal title (e.g. Master JavaScript)..." required>
+          <div class="sec-head">
+            <div>
+              <h1>Goal Management</h1>
+              <p class="muted">Create Personal &amp; Professional goals and track checkable milestones.</p>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <form id="goalForm" class="form-grid">
+              <input type="text" id="gTitle" placeholder="Goal title (e.g. Build Full-Stack Portfolio)..." required class="span-2">
               <select id="gType">
                 <option value="Personal">Personal</option>
                 <option value="Professional">Professional</option>
               </select>
               <input type="date" id="gDate" required>
-              <button type="submit" class="btn btn-blue">Create Goal</button>
+              <button type="submit" class="btn btn-primary">Create Goal</button>
             </form>
           </div>
           <div id="goalList" class="grid-2"></div>
@@ -296,15 +510,21 @@
              MODULE 4: HABIT TRACKER (7-DAY CONSISTENCY)
              ===================================================== -->
         <section id="sec-habits" class="sec" style="display:none;">
-          <h1>Habit Tracker</h1>
-          <div class="card">
+          <div class="sec-head">
+            <div>
+              <h1>Habit Tracker</h1>
+              <p class="muted">Build unstoppable streaks with interactive 7-day consistency grids.</p>
+            </div>
+          </div>
+
+          <div class="glass-card">
             <form id="habitForm" class="row">
               <input type="text" id="hName" placeholder="Habit name (e.g. Code 1 Hour, Morning Walk)..." required>
-              <select id="hFreq">
+              <select id="hFreq" style="max-width:180px;">
                 <option value="Daily">Daily</option>
                 <option value="Weekly">Weekly</option>
               </select>
-              <button type="submit" class="btn btn-blue">Add Habit</button>
+              <button type="submit" class="btn btn-primary">Add Habit</button>
             </form>
           </div>
           <div id="habitList" class="grid-2"></div>
@@ -314,34 +534,41 @@
              MODULE 5: FINANCE MANAGER (₹ INR)
              ===================================================== -->
         <section id="sec-finance" class="sec" style="display:none;">
-          <h1>Finance Manager (₹ INR)</h1>
-
-          <div class="grid">
-            <div class="card stat-card"><small>Total Income</small><h2 id="fIncome" class="green">₹0</h2></div>
-            <div class="card stat-card"><small>Total Expense</small><h2 id="fExpense" class="red">₹0</h2></div>
-            <div class="card stat-card"><small>Remaining Balance</small><h2 id="fBalance">₹0</h2></div>
-            <div class="card stat-card"><small>Highest Spending</small><h2 id="fTopCat">None</h2></div>
+          <div class="sec-head">
+            <div>
+              <h1>Finance Manager (₹ INR)</h1>
+              <p class="muted">Monitor cashflow, monthly spending limit, and category hotspots.</p>
+            </div>
           </div>
 
-          <div class="card">
-            <h3>Monthly Budget Tracker</h3>
-            <form id="budgetForm" class="row" style="margin-bottom:10px;">
+          <div class="kpi-grid">
+            <div class="glass-card stat-card"><div class="stat-top"><span>Total Income</span><span class="stat-icon icon-emerald">↑</span></div><h2 id="fIncome" class="text-green">₹0</h2></div>
+            <div class="glass-card stat-card"><div class="stat-top"><span>Total Expense</span><span class="stat-icon icon-rose">↓</span></div><h2 id="fExpense" class="text-red">₹0</h2></div>
+            <div class="glass-card stat-card"><div class="stat-top"><span>Remaining Balance</span><span class="stat-icon icon-blue">₹</span></div><h2 id="fBalance">₹0</h2></div>
+            <div class="glass-card stat-card"><div class="stat-top"><span>Highest Spending</span><span class="stat-icon icon-amber">★</span></div><h2 id="fTopCat">None</h2></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-head">
+              <h3>Monthly Budget Guard</h3>
+            </div>
+            <form id="budgetForm" class="row" style="margin-bottom:12px;">
               <input type="number" id="bInput" min="0" placeholder="Monthly Budget (₹)" required>
-              <button type="submit" class="btn btn-blue">Update Budget</button>
+              <button type="submit" class="btn btn-primary">Update Budget</button>
             </form>
-            <div class="bar-bg"><div id="budgetBarFill" class="bar-fill" style="width:0%;"></div></div>
-            <p id="budgetText" style="margin-top:6px;"></p>
-            <div id="budgetAlert" class="alert-box" style="display:none;">⚠️ Warning: You have exceeded your monthly budget!</div>
+            <div class="bar-bg bar-lg"><div id="budgetBarFill" class="bar-fill" style="width:0%;"></div></div>
+            <p id="budgetText" class="muted" style="margin-top:8px;"></p>
+            <div id="budgetAlert" class="alert-box" style="display:none;">⚠️ Alert: You have exceeded your monthly budget limit!</div>
           </div>
 
-          <div class="card">
-            <h3>Add Transaction</h3>
-            <form id="txForm" class="row">
+          <div class="glass-card">
+            <h3>Log New Transaction</h3>
+            <form id="txForm" class="form-grid">
               <select id="txType">
-                <option value="expense">Expense</option>
-                <option value="income">Income</option>
+                <option value="expense">Expense (-)</option>
+                <option value="income">Income (+)</option>
               </select>
-              <input type="text" id="txName" placeholder="Description (e.g. Canteen Lunch)..." required>
+              <input type="text" id="txName" placeholder="Description (e.g. Canteen Lunch)..." required class="span-2">
               <select id="txCat">
                 <option value="Food">Food</option>
                 <option value="Travel">Travel</option>
@@ -352,17 +579,17 @@
                 <option value="Other">Other</option>
               </select>
               <input type="number" id="txAmt" min="1" step="0.01" placeholder="Amount (₹)" required>
-              <button type="submit" class="btn btn-blue">Add Entry</button>
+              <button type="submit" class="btn btn-primary">Add Entry</button>
             </form>
           </div>
 
           <div class="two-col">
-            <div class="card">
+            <div class="glass-card">
               <h3>Spending by Category</h3>
               <div id="catBars"></div>
             </div>
-            <div class="card">
-              <h3>Recent Transactions</h3>
+            <div class="glass-card">
+              <h3>Transaction History</h3>
               <div class="table-wrap">
                 <table>
                   <thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
@@ -377,38 +604,48 @@
              MODULE 6: SMART AI SCANNER (BILL & NOTES)
              ===================================================== -->
         <section id="sec-scanner" class="sec" style="display:none;">
-          <h1>Smart AI Scanner</h1>
-
-          <div class="card">
-            <div class="scanner-tabs">
-              <button type="button" id="scanModeBill" class="btn btn-blue" onclick="setScannerMode('bill')">🧾 Mode 1: Bill / Receipt Scanner</button>
-              <button type="button" id="scanModeNotes" class="btn" onclick="setScannerMode('notes')">📝 Mode 2: Notes / To-Do Scanner</button>
-            </div>
-            <p id="scanModeDesc" class="muted" style="margin:10px 0;">Upload a bill or capture a photo to extract ₹ amount, merchant, and category into Finance.</p>
-
-            <div class="scanner-controls">
-              <label class="btn" style="cursor:pointer;">
-                📁 Upload Image
-                <input type="file" id="scanFileInput" accept="image/*" style="display:none;" onchange="handleScanFile(event)">
-              </label>
-              <button type="button" class="btn" onclick="startCamera()">📷 Open Camera</button>
-              <button type="button" id="captureBtn" class="btn btn-blue" style="display:none;" onclick="captureCamera()">📸 Capture Photo</button>
-              <button type="button" id="stopCamBtn" class="btn" style="display:none;" onclick="stopCamera()">✕ Stop Camera</button>
-            </div>
-
-            <div class="scanner-media">
-              <video id="scanVideo" autoplay playsinline style="display:none;"></video>
-              <canvas id="scanCanvas" style="display:none;"></canvas>
-              <img id="scanPreviewImg" alt="Scan preview" style="display:none;">
-            </div>
-
-            <div class="scanner-actions">
-              <button type="button" id="runScanBtn" class="btn btn-blue" onclick="runGeminiScan(false)">✨ Scan with Gemini Vision</button>
-              <button type="button" id="runDemoScanBtn" class="btn" onclick="runGeminiScan(true)">🧪 Run Demo Scan (No Key Needed)</button>
+          <div class="sec-head">
+            <div>
+              <h1>Smart AI Scanner</h1>
+              <p class="muted">Extract ₹ bills into Finance or convert handwritten notes into Tasks using Gemini Vision.</p>
             </div>
           </div>
 
-          <div id="scanResultBox" class="card" style="display:none;">
+          <div class="glass-card">
+            <div class="segmented" style="margin-bottom:12px;">
+              <button type="button" id="scanModeBill" class="seg-btn active" onclick="setScannerMode('bill')">🧾 Bill / Receipt Scanner</button>
+              <button type="button" id="scanModeNotes" class="seg-btn" onclick="setScannerMode('notes')">📝 Notes / To-Do Scanner</button>
+            </div>
+            <p id="scanModeDesc" class="muted" style="margin-bottom:14px;">Upload a bill or capture a photo to extract ₹ amount, merchant, and category into Finance.</p>
+
+            <!-- Drag & Drop Upload Zone -->
+            <div id="dropZone" class="drop-zone" onclick="$('scanFileInput').click()">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p><b>Click to upload</b> or drag &amp; drop an image here</p>
+              <small class="muted">Supports receipts, invoices, or handwritten checklists (PNG, JPG, WEBP)</small>
+              <input type="file" id="scanFileInput" accept="image/*" style="display:none;" onchange="handleScanFile(event)">
+            </div>
+
+            <div class="scanner-controls">
+              <button type="button" class="btn btn-glass" onclick="startCamera()">📷 Open Live Camera</button>
+              <button type="button" id="captureBtn" class="btn btn-primary" style="display:none;" onclick="captureCamera()">📸 Capture Photo</button>
+              <button type="button" id="stopCamBtn" class="btn btn-glass" style="display:none;" onclick="stopCamera()">✕ Stop Camera</button>
+            </div>
+
+            <div class="scanner-media" id="scannerMediaBox">
+              <video id="scanVideo" autoplay playsinline style="display:none;"></video>
+              <canvas id="scanCanvas" style="display:none;"></canvas>
+              <img id="scanPreviewImg" alt="Scan preview" style="display:none;">
+              <div id="scanBeamOverlay" class="scan-beam" style="display:none;"></div>
+            </div>
+
+            <div class="scanner-actions">
+              <button type="button" id="runScanBtn" class="btn btn-primary" onclick="runGeminiScan(false)">✨ Scan with Gemini Vision</button>
+              <button type="button" id="runDemoScanBtn" class="btn btn-glass" onclick="runGeminiScan(true)">🧪 Run Demo Scan (No Key Needed)</button>
+            </div>
+          </div>
+
+          <div id="scanResultBox" class="glass-card" style="display:none;">
             <h3 id="scanResultTitle">Extracted Data</h3>
             <div id="scanResultContent"></div>
           </div>
@@ -419,25 +656,29 @@
              ===================================================== -->
         <section id="sec-ai" class="sec" style="display:none;">
           <div class="sec-head">
-            <h1>AI Life Assistant</h1>
+            <div>
+              <h1>AI Life Assistant</h1>
+              <p class="muted">Context-aware assistant powered by your real tasks, goals, habits, and ₹ finances.</p>
+            </div>
             <span id="aiKeyStatus" class="status-badge">Offline Data Mode</span>
           </div>
 
-          <div class="card">
-            <h3>Quick AI Insights (Reads Your Real localStorage Data)</h3>
-            <div class="quick-actions" style="margin-bottom:12px;">
-              <button type="button" class="btn btn-blue btn-sm" onclick="askAI('Generate Today\'s Plan')">📅 Generate Today's Plan</button>
-              <button type="button" class="btn btn-sm" onclick="askAI('Prioritize My Tasks')">⚡ Prioritize My Tasks</button>
-              <button type="button" class="btn btn-sm" onclick="askAI('Analyze My Spending')">💸 Analyze My Spending</button>
-              <button type="button" class="btn btn-sm" onclick="askAI('Weekly Productivity Summary')">📊 Weekly Productivity Summary</button>
+          <div class="glass-card">
+            <div id="aiContextChips" class="context-strip"></div>
+
+            <div class="quick-actions" style="margin-bottom:14px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="askAI('Generate Today\'s Plan')">📅 Generate Today's Plan</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="askAI('Prioritize My Tasks')">⚡ Prioritize My Tasks</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="askAI('Analyze My Spending')">💸 Analyze My Spending</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="askAI('Weekly Productivity Summary')">📊 Weekly Summary</button>
             </div>
 
             <div id="aiChatLog" class="chat-log"></div>
 
             <form id="aiForm" class="row" style="margin-top:12px;">
               <input type="text" id="aiInput" placeholder="Ask anything about your tasks, goals, habits, or ₹ budget..." required>
-              <button type="submit" id="aiSendBtn" class="btn btn-blue">Send</button>
-              <button type="button" class="btn" onclick="clearAIChat()">Clear</button>
+              <button type="submit" id="aiSendBtn" class="btn btn-primary">Send</button>
+              <button type="button" class="btn btn-glass" onclick="clearAIChat()">Clear</button>
             </form>
           </div>
         </section>
@@ -446,21 +687,35 @@
              MODULE 8: ANALYTICS PAGE (CHART.JS CDN)
              ===================================================== -->
         <section id="sec-analytics" class="sec" style="display:none;">
-          <h1>Productivity &amp; Expense Analytics</h1>
-          <div id="chartOfflineNote" class="card" style="display:none;">
-            <p class="muted">Chart.js CDN could not load (check your internet connection). Basic data totals are still active in Dashboard and Finance.</p>
+          <div class="sec-head">
+            <div>
+              <h1>Productivity &amp; Expense Analytics</h1>
+              <p class="muted">Visual breakdown of your spending, tasks, and 7-day habit consistency.</p>
+            </div>
           </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+            <div class="glass-card stat-card"><span>Task Completion Rate</span><h2 id="aTaskRate">0%</h2></div>
+            <div class="glass-card stat-card"><span>Budget Utilization</span><h2 id="aBudgetRate">0%</h2></div>
+            <div class="glass-card stat-card"><span>7-Day Habit Score</span><h2 id="aHabitRate">0%</h2></div>
+          </div>
+
+          <div id="chartOfflineNote" class="glass-card" style="display:none;">
+            <p class="muted">Chart.js CDN could not load (check your internet connection). Numeric totals above remain active.</p>
+          </div>
+
           <div class="grid-2">
-            <div class="card chart-card">
+            <div class="glass-card chart-card">
               <h3>💸 Expense Breakdown (₹)</h3>
               <div class="chart-box"><canvas id="expenseChart"></canvas></div>
             </div>
-            <div class="card chart-card">
+            <div class="glass-card chart-card">
               <h3>✅ Task Completion by Category</h3>
               <div class="chart-box"><canvas id="taskChart"></canvas></div>
             </div>
           </div>
-          <div class="card chart-card" style="margin-top:16px;">
+
+          <div class="glass-card chart-card" style="margin-top:16px;">
             <h3>🔥 7-Day Habit Consistency</h3>
             <div class="chart-box"><canvas id="habitChart"></canvas></div>
           </div>
@@ -470,53 +725,65 @@
              MODULE 9: SETTINGS PAGE
              ===================================================== -->
         <section id="sec-settings" class="sec" style="display:none;">
-          <h1>Settings &amp; Configuration</h1>
+          <div class="sec-head">
+            <div>
+              <h1>Settings &amp; Personalization</h1>
+              <p class="muted">Customize theme, accent glow, user profile, Gemini API key, and JSON backups.</p>
+            </div>
+          </div>
 
           <div class="grid-2">
             <!-- Profile Settings -->
-            <div class="card">
+            <div class="glass-card">
               <h3>👤 User Profile</h3>
               <form id="profileForm">
                 <label for="sName">Display Name</label>
                 <input type="text" id="sName" required>
                 <label for="sEmail">Email Address</label>
                 <input type="email" id="sEmail" required>
-                <button type="submit" class="btn btn-blue">Save Profile</button>
+                <button type="submit" class="btn btn-primary">Save Profile</button>
               </form>
             </div>
 
-            <!-- Theme & Data Backup -->
-            <div class="card">
-              <h3>🎨 Theme &amp; Data Management</h3>
-              <p class="muted" style="margin-bottom:10px;">Switch between Light &amp; Dark mode, export a JSON backup, or reset sample demo data.</p>
-              <div class="quick-actions" style="margin-bottom:14px;">
-                <button type="button" class="btn" onclick="setTheme('light')">☀️ Light Theme</button>
-                <button type="button" class="btn" onclick="setTheme('dark')">🌙 Dark Theme</button>
+            <!-- Theme, Accent & Data Backup -->
+            <div class="glass-card">
+              <h3>🎨 Appearance &amp; Backup</h3>
+              <label>Theme Mode</label>
+              <div class="quick-actions" style="margin-bottom:12px;">
+                <button type="button" class="btn btn-glass" onclick="setTheme('dark')">🌙 Aurora Dark</button>
+                <button type="button" class="btn btn-glass" onclick="setTheme('light')">☀️ Porcelain Light</button>
+              </div>
+              <label>Accent Color</label>
+              <div class="accent-dots" style="margin-bottom:14px;">
+                <button type="button" class="accent-dot" style="background:#6366f1;" onclick="setAccent('indigo')" title="Electric Indigo"></button>
+                <button type="button" class="accent-dot" style="background:#10b981;" onclick="setAccent('emerald')" title="Emerald Mint"></button>
+                <button type="button" class="accent-dot" style="background:#06b6d4;" onclick="setAccent('cyan')" title="Cyber Cyan"></button>
+                <button type="button" class="accent-dot" style="background:#f43f5e;" onclick="setAccent('rose')" title="Crimson Rose"></button>
               </div>
               <div class="quick-actions">
-                <button type="button" class="btn btn-blue" onclick="exportAllData()">📥 Export Data (JSON)</button>
-                <button type="button" class="btn btn-red" onclick="resetSampleData()">🔄 Reset Demo Data</button>
+                <button type="button" class="btn btn-primary" onclick="exportAllData()">📥 Export Data (JSON)</button>
+                <button type="button" class="btn btn-red" onclick="resetSampleData()">↺ Reset Demo Data</button>
               </div>
             </div>
           </div>
 
           <!-- Google Gemini API Key Card -->
-          <div class="card" style="margin-top:16px;">
-            <h3>🔑 Google Gemini API Key (For AI Assistant &amp; Smart Scanner)</h3>
-            <p class="muted" style="margin-bottom:10px;">Stored locally in your browser's <code>localStorage</code>. Without a key, both AI Assistant and Smart Scanner still work in built-in local/demo mode.</p>
-            <form id="apiKeyForm" class="row" style="margin-bottom:10px;">
+          <div class="glass-card" style="margin-top:16px;">
+            <h3>🔑 Google Gemini API Key (AI Assistant &amp; Smart Scanner)</h3>
+            <p class="muted" style="margin-bottom:12px;">Stored locally in your browser's <code>localStorage</code>. Without a key, both AI Assistant and Smart Scanner continue working in built-in local/demo mode.</p>
+            <form id="apiKeyForm" class="row" style="margin-bottom:12px;">
               <input type="password" id="sApiKey" placeholder="Paste your Gemini API key (AIza...)...">
-              <button type="button" class="btn" onclick="toggleApiKeyVisibility()">👁 Show</button>
-              <button type="submit" class="btn btn-blue">Save API Key</button>
-              <button type="button" class="btn" onclick="testGeminiKey()">Test Key</button>
+              <button type="button" class="btn btn-glass" onclick="toggleApiKeyVisibility()">👁 Show</button>
+              <button type="submit" class="btn btn-primary">Save API Key</button>
+              <button type="button" class="btn btn-glass" onclick="testGeminiKey()">Test Key</button>
               <button type="button" class="btn btn-red" onclick="clearGeminiKey()">Clear</button>
             </form>
             <details class="api-guide">
-              <summary>How to get a free Google Gemini API Key?</summary>
+              <summary>Step-by-step: How to get your free Google Gemini API key</summary>
               <ol>
                 <li>Visit <b>aistudio.google.com</b> and sign in with your Google account.</li>
                 <li>Click <b>Get API key</b> &rarr; <b>Create API key</b>.</li>
-                <li>Copy the key and paste it into the field above, then click <b>Save API Key</b>.</li>
+                <li>Copy the key, paste it above, and click <b>Save API Key</b> (then click <b>Test Key</b> to verify).</li>
               </ol>
             </details>
           </div>
@@ -525,13 +792,13 @@
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar -->
-    <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <!-- Frosted Mobile Bottom Dock -->
+    <nav class="mobile-bottom-nav glass-topbar" aria-label="Mobile quick navigation">
       <button type="button" onclick="showSection('dashboard')" id="mnav-dashboard"><span>📊</span><small>Home</small></button>
       <button type="button" onclick="showSection('tasks')" id="mnav-tasks"><span>✅</span><small>Tasks</small></button>
       <button type="button" onclick="showSection('scanner')" id="mnav-scanner"><span>📷</span><small>Scan</small></button>
-      <button type="button" onclick="showSection('ai')" id="mnav-ai"><span>🤖</span><small>AI</small></button>
-      <button type="button" onclick="toggleMobileSidebar(true)"><span>☰</span><small>More</small></button>
+      <button type="button" onclick="showSection('ai')" id="mnav-ai"><span>✨</span><small>AI</small></button>
+      <button type="button" onclick="toggleMobileSidebar(true)"><span>☰</span><small>Menu</small></button>
     </nav>
   </div>
 
