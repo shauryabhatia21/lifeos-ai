@@ -1,224 +1,538 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LifeOS AI</title>
+  <title>LifeOS AI — Smart Personal Productivity</title>
   <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN for the Analytics Page -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-  <!-- 1. LANDING PAGE -->
+  <!-- Toast Notification Container -->
+  <div id="toastBox" class="toast-box" aria-live="polite"></div>
+
+  <!-- =========================================================
+       1. LANDING PAGE
+       ========================================================= -->
   <div id="landingPage">
     <nav class="navbar">
-      <b class="logo">LifeOS AI</b>
-      <div>
-        <button class="btn" onclick="showPage('login')">Login</button>
-        <button class="btn btn-blue" onclick="demoLogin()">Try Demo</button>
+      <div class="brand-wrap">
+        <span class="brand-dot">✦</span>
+        <b class="logo">LifeOS AI</b>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="toggleTheme()" title="Switch Light/Dark Theme">🌓 Theme</button>
+        <button class="btn" onclick="openAuthModal()">Login / Sign Up</button>
+        <button class="btn btn-blue" onclick="demoLogin()">Launch Demo</button>
       </div>
     </nav>
 
-    <div class="hero">
-      <h1>Manage Tasks, Goals, Habits &amp; Budget in One Place</h1>
-      <p>A simple personal productivity web app built with HTML, CSS, and JavaScript.</p>
-      <button class="btn btn-blue" onclick="showPage('login')">Get Started</button>
-      <button class="btn" onclick="demoLogin()">Open Demo</button>
-    </div>
+    <section class="hero">
+      <span class="hero-badge">✨ AI-Powered Student &amp; Personal OS</span>
+      <h1>Organize Tasks, Goals, Habits, Finance &amp; AI in One Place</h1>
+      <p>Built with pure HTML5, CSS3, and Vanilla JavaScript. Run everything offline in your browser with localStorage, or connect your Google Gemini API key for live AI assistance and smart receipt/notes scanning.</p>
+      <div class="hero-cta">
+        <button class="btn btn-blue btn-lg" onclick="openAuthModal()">Get Started / Launch App</button>
+        <button class="btn btn-lg" onclick="demoLogin()">Try Instant Demo</button>
+      </div>
+    </section>
 
-    <div class="landing-cards">
-      <div class="card"><h3>📊 Dashboard</h3><p>Daily summary of your work, habits, and money.</p></div>
-      <div class="card"><h3>✅ Tasks</h3><p>Add tasks with priority and deadlines.</p></div>
-      <div class="card"><h3>🎯 Goals</h3><p>Track personal goals with progress bars.</p></div>
-      <div class="card"><h3>🔥 Habits</h3><p>Check off daily habits and build streaks.</p></div>
-      <div class="card"><h3>💰 Finance</h3><p>Log income, expenses, and monthly budget.</p></div>
-      <div class="card"><h3>🤖 AI Assistant</h3><p>Smart suggestions based on your real data.</p></div>
-    </div>
+    <section class="landing-cards">
+      <div class="card feature-card">
+        <h3>📊 Dashboard &amp; Pomodoro</h3>
+        <p>Live clock, productivity summary cards, upcoming deadlines, and a built-in 25/5 focus timer.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>🎤 Voice Smart Tasks</h3>
+        <p>Manage priorities, categories, and deadlines — or speak tasks hands-free with Web Speech API.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>🎯 Goals &amp; Milestones</h3>
+        <p>Create Personal &amp; Professional goals broken into checkable milestones with auto progress bars.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>🔥 7-Day Habit Tracker</h3>
+        <p>Track daily &amp; weekly habits, build streaks, and view your 7-day consistency visual.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>💰 Finance Manager (₹)</h3>
+        <p>Track INR income &amp; expenses, monthly budget warnings, and top spending categories.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>📷 Gemini Smart Scanner</h3>
+        <p>Scan bills into Finance or handwritten notes into Tasks using camera/upload + Gemini Vision.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>🤖 Real-Data AI Assistant</h3>
+        <p>Reads your actual tasks, goals, habits, and budget to create daily plans and advice.</p>
+      </div>
+      <div class="card feature-card">
+        <h3>📈 Chart.js Analytics</h3>
+        <p>Interactive charts for expenses, weekly tasks, and habit consistency plus JSON backup.</p>
+      </div>
+    </section>
   </div>
 
-  <!-- 2. LOGIN PAGE -->
-  <div id="loginPage" class="center-box" style="display:none;">
-    <div class="card" style="width:360px;">
-      <h2 style="margin-bottom:10px;">Login to LifeOS AI</h2>
+  <!-- =========================================================
+       2. LOGIN / SIGNUP MODAL
+       ========================================================= -->
+  <div id="authModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card card">
+      <div class="modal-head">
+        <h2>Welcome to LifeOS AI</h2>
+        <button class="icon-btn" onclick="closeAuthModal()" aria-label="Close modal">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:14px;">Enter your name and email to personalize your workspace (saved locally in your browser).</p>
       <form id="loginForm">
-        <label>Your Name</label>
-        <input type="text" id="userNameInput" placeholder="e.g. Shaurya" required>
-        <label>Email</label>
+        <label for="userNameInput">Your Name</label>
+        <input type="text" id="userNameInput" placeholder="e.g. Shaurya Bhatia" required>
+        <label for="userEmailInput">Email Address</label>
         <input type="email" id="userEmailInput" placeholder="you@example.com" required>
-        <button type="submit" class="btn btn-blue" style="width:100%; margin-top:10px;">Enter App</button>
+        <button type="submit" class="btn btn-blue" style="width:100%; margin-top:8px;">Save &amp; Launch App</button>
       </form>
       <button class="btn" style="width:100%; margin-top:8px;" onclick="demoLogin()">Quick Demo Login</button>
-      <p style="text-align:center; margin-top:10px;"><a href="#" onclick="showPage('landing'); return false;">Back to Home</a></p>
     </div>
   </div>
 
-  <!-- 3. MAIN APP WITH SIDEBAR -->
+  <!-- =========================================================
+       3. MAIN APP SHELL (PERSISTENT SIDEBAR + RESPONSIVE NAV)
+       ========================================================= -->
   <div id="appPage" class="app-box" style="display:none;">
-    <aside class="sidebar">
-      <div>
-        <h2 class="logo" style="margin-bottom:16px;">LifeOS AI</h2>
-        <a href="#" id="link-dashboard" onclick="showPage('dashboard'); return false;">📊 Dashboard</a>
-        <a href="#" id="link-tasks" onclick="showPage('tasks'); return false;">✅ Tasks</a>
-        <a href="#" id="link-goals" onclick="showPage('goals'); return false;">🎯 Goals</a>
-        <a href="#" id="link-habits" onclick="showPage('habits'); return false;">🔥 Habits</a>
-        <a href="#" id="link-finance" onclick="showPage('finance'); return false;">💰 Finance</a>
-        <a href="#" id="link-ai" onclick="showPage('ai'); return false;">🤖 AI Assistant</a>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-wrap">
+            <span class="brand-dot">✦</span>
+            <h2 class="logo">LifeOS AI</h2>
+          </div>
+          <button class="icon-btn mobile-only" onclick="toggleMobileSidebar(false)" aria-label="Close menu">✕</button>
+        </div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a href="#" id="link-dashboard" onclick="showSection('dashboard'); return false;">📊 Dashboard</a>
+          <a href="#" id="link-tasks" onclick="showSection('tasks'); return false;">✅ Tasks</a>
+          <a href="#" id="link-goals" onclick="showSection('goals'); return false;">🎯 Goals</a>
+          <a href="#" id="link-habits" onclick="showSection('habits'); return false;">🔥 Habits</a>
+          <a href="#" id="link-finance" onclick="showSection('finance'); return false;">💰 Finance (₹)</a>
+          <a href="#" id="link-scanner" onclick="showSection('scanner'); return false;">📷 Smart Scanner</a>
+          <a href="#" id="link-ai" onclick="showSection('ai'); return false;">🤖 AI Assistant</a>
+          <a href="#" id="link-analytics" onclick="showSection('analytics'); return false;">📈 Analytics</a>
+          <a href="#" id="link-settings" onclick="showSection('settings'); return false;">⚙️ Settings</a>
+        </nav>
       </div>
-      <div>
-        <button class="btn" style="width:100%; margin-bottom:6px;" onclick="resetSampleData()">Reset Demo</button>
-        <button class="btn" style="width:100%;" onclick="logout()">Logout</button>
+
+      <div class="sidebar-bottom">
+        <div class="user-pill" id="sidebarUser">👤 Student</div>
+        <button class="btn" style="width:100%; margin-bottom:6px;" onclick="resetSampleData()">🔄 Reset Demo</button>
+        <button class="btn" style="width:100%;" onclick="logout()">🚪 Logout</button>
       </div>
     </aside>
 
-    <main class="main">
-      <!-- DASHBOARD -->
-      <section id="sec-dashboard" class="sec">
-        <h1 id="welcomeText">Welcome!</h1>
-        <div class="grid">
-          <div class="card"><small>Pending Tasks</small><h2 id="dTasks">0</h2></div>
-          <div class="card"><small>Habits Done Today</small><h2 id="dHabits">0/0</h2></div>
-          <div class="card"><small>Avg Goal Progress</small><h2 id="dGoals">0%</h2></div>
-          <div class="card"><small>Balance</small><h2 id="dBalance">₹0</h2></div>
+    <div class="main-wrap">
+      <!-- Top App Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" onclick="toggleMobileSidebar(true)" aria-label="Open menu">☰</button>
+          <h2 id="pageTitle">Dashboard</h2>
         </div>
-        <div class="card">
-          <h3>Quick Actions</h3>
-          <button class="btn btn-blue" onclick="showPage('tasks')">+ Add Task</button>
-          <button class="btn" onclick="showPage('goals')">+ Add Goal</button>
-          <button class="btn" onclick="showPage('habits')">Log Habit</button>
-          <button class="btn" onclick="showPage('finance')">+ Add Expense</button>
-          <button class="btn" onclick="showPage('ai')">Ask AI</button>
+        <div class="topbar-right">
+          <span id="liveClock" class="clock-pill">--:--</span>
+          <button class="btn btn-sm" onclick="toggleTheme()" id="themeToggleBtn">🌙 Dark</button>
+          <button class="btn btn-blue btn-sm" onclick="showSection('ai')">✨ Ask AI</button>
         </div>
-        <div class="card">
-          <h3>Upcoming Tasks</h3>
-          <ul id="dashTaskList" class="simple-list"></ul>
-        </div>
-      </section>
+      </header>
 
-      <!-- TASKS -->
-      <section id="sec-tasks" class="sec" style="display:none;">
-        <h1>Task Manager</h1>
-        <div class="card">
-          <form id="taskForm" class="row">
-            <input type="text" id="tTitle" placeholder="Task name..." required>
-            <select id="tPriority">
-              <option value="High">High</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="Low">Low</option>
-            </select>
-            <input type="date" id="tDate" required>
-            <button type="submit" class="btn btn-blue">Add Task</button>
-          </form>
-        </div>
-        <div class="card">
-          <div style="margin-bottom:10px;">
-            <select id="tFilter" onchange="renderTasks()" style="width:auto;">
-              <option value="all">All Tasks</option>
-              <option value="pending">Pending</option>
-              <option value="done">Completed</option>
-            </select>
+      <main class="main">
+
+        <!-- =====================================================
+             MODULE 1: PERSONAL DASHBOARD + POMODORO
+             ===================================================== -->
+        <section id="sec-dashboard" class="sec">
+          <div class="dash-banner card">
+            <div>
+              <h1 id="welcomeText">Welcome!</h1>
+              <p id="dashDate" class="muted">Loading date...</p>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-blue btn-sm" onclick="showSection('tasks')">+ Task</button>
+              <button class="btn btn-sm" onclick="showSection('goals')">+ Goal</button>
+              <button class="btn btn-sm" onclick="showSection('habits')">+ Habit</button>
+              <button class="btn btn-sm" onclick="showSection('finance')">+ Expense</button>
+              <button class="btn btn-sm" onclick="showSection('scanner')">📷 Scan</button>
+            </div>
           </div>
-          <table>
-            <thead><tr><th>Done</th><th>Task</th><th>Priority</th><th>Due Date</th><th>Action</th></tr></thead>
-            <tbody id="taskBody"></tbody>
-          </table>
-        </div>
-      </section>
 
-      <!-- GOALS -->
-      <section id="sec-goals" class="sec" style="display:none;">
-        <h1>Goal Tracker</h1>
-        <div class="card">
-          <form id="goalForm" class="row">
-            <input type="text" id="gTitle" placeholder="Goal title..." required>
-            <input type="date" id="gDate" required>
-            <button type="submit" class="btn btn-blue">Add Goal</button>
-          </form>
-        </div>
-        <div id="goalList" class="grid"></div>
-      </section>
-
-      <!-- HABITS -->
-      <section id="sec-habits" class="sec" style="display:none;">
-        <h1>Habit Tracker</h1>
-        <div class="card">
-          <form id="habitForm" class="row">
-            <input type="text" id="hName" placeholder="Habit name (e.g. Walk 20 min)..." required>
-            <button type="submit" class="btn btn-blue">Add Habit</button>
-          </form>
-        </div>
-        <div id="habitList" class="grid"></div>
-      </section>
-
-      <!-- FINANCE -->
-      <section id="sec-finance" class="sec" style="display:none;">
-        <h1>Finance Manager</h1>
-        <div class="grid">
-          <div class="card"><small>Income</small><h2 id="fIncome" class="green">₹0</h2></div>
-          <div class="card"><small>Expense</small><h2 id="fExpense" class="red">₹0</h2></div>
-          <div class="card"><small>Balance</small><h2 id="fBalance">₹0</h2></div>
-          <div class="card"><small>Top Category</small><h2 id="fTopCat">None</h2></div>
-        </div>
-        <div class="card">
-          <form id="budgetForm" class="row" style="margin-bottom:12px;">
-            <input type="number" id="bInput" min="0" placeholder="Monthly Budget (₹)" required>
-            <button type="submit" class="btn">Save Budget</button>
-          </form>
-          <p id="budgetText"></p>
-        </div>
-        <div class="card">
-          <h3>Add Transaction</h3>
-          <form id="txForm" class="row">
-            <select id="txType">
-              <option value="expense">Expense</option>
-              <option value="income">Income</option>
-            </select>
-            <input type="text" id="txName" placeholder="Description..." required>
-            <select id="txCat">
-              <option value="Food">Food</option>
-              <option value="Travel">Travel</option>
-              <option value="Bills">Bills</option>
-              <option value="Shopping">Shopping</option>
-              <option value="Salary">Salary</option>
-              <option value="Other">Other</option>
-            </select>
-            <input type="number" id="txAmt" min="1" placeholder="Amount" required>
-            <button type="submit" class="btn btn-blue">Add</button>
-          </form>
-        </div>
-        <div class="card">
-          <h3>Spending by Category</h3>
-          <div id="catBars"></div>
-        </div>
-        <div class="card">
-          <h3>Recent Transactions</h3>
-          <table>
-            <thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
-            <tbody id="txBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- AI ASSISTANT -->
-      <section id="sec-ai" class="sec" style="display:none;">
-        <h1>AI Life Assistant</h1>
-        <div class="card">
-          <h3>Smart Insights (From Your Real Data)</h3>
-          <div id="aiTips"></div>
-        </div>
-        <div class="card">
-          <h3>Ask Assistant</h3>
-          <div style="margin-bottom:8px;">
-            <button class="btn" onclick="askAI('plan')">Today's Plan</button>
-            <button class="btn" onclick="askAI('budget')">Check Budget</button>
-            <button class="btn" onclick="askAI('goals')">Check Goals</button>
+          <div class="grid">
+            <div class="card stat-card">
+              <small>Pending Tasks</small>
+              <h2 id="dTasks">0</h2>
+            </div>
+            <div class="card stat-card">
+              <small>Habit Completion Today</small>
+              <h2 id="dHabitPct">0%</h2>
+            </div>
+            <div class="card stat-card">
+              <small>Monthly Balance</small>
+              <h2 id="dBalance">₹0</h2>
+            </div>
+            <div class="card stat-card">
+              <small>Active Goals</small>
+              <h2 id="dGoals">0</h2>
+            </div>
           </div>
-          <form id="aiForm" class="row">
-            <input type="text" id="aiInput" placeholder="Ask about your tasks, habits, goals, or budget..." required>
-            <button type="submit" class="btn btn-blue">Ask</button>
-          </form>
-          <p id="aiReply" class="reply-box"></p>
-        </div>
-      </section>
-    </main>
+
+          <div class="two-col">
+            <!-- Upcoming Deadlines -->
+            <div class="card">
+              <h3>📅 Upcoming Deadlines</h3>
+              <ul id="dashDeadlines" class="simple-list"></ul>
+            </div>
+
+            <!-- Built-in Mini Pomodoro Focus Timer -->
+            <div class="card pomo-card">
+              <div class="pomo-head">
+                <h3>🍅 Pomodoro Focus Timer</h3>
+                <div class="pomo-modes">
+                  <button type="button" id="pomoFocusBtn" class="btn btn-sm btn-blue" onclick="setPomoMode('focus')">Focus 25m</button>
+                  <button type="button" id="pomoBreakBtn" class="btn btn-sm" onclick="setPomoMode('break')">Break 5m</button>
+                </div>
+              </div>
+              <div class="pomo-clock" id="pomoDisplay">25:00</div>
+              <div class="pomo-controls">
+                <button type="button" id="pomoStartBtn" class="btn btn-blue" onclick="startPomodoro()">▶ Start</button>
+                <button type="button" class="btn" onclick="pausePomodoro()">⏸ Pause</button>
+                <button type="button" class="btn" onclick="resetPomodoro()">↺ Reset</button>
+              </div>
+              <p class="muted" style="margin-top:10px; text-align:center;">Completed Sessions: <b id="pomoSessions">0</b></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 2: SMART TASK MANAGER
+             ===================================================== -->
+        <section id="sec-tasks" class="sec" style="display:none;">
+          <div class="sec-head">
+            <h1>Smart Task Manager</h1>
+            <button type="button" id="voiceTaskBtn" class="btn" onclick="startVoiceTask()">🎤 Voice-to-Task</button>
+          </div>
+
+          <div class="card">
+            <form id="taskForm" class="row">
+              <input type="hidden" id="tEditId" value="">
+              <input type="text" id="tTitle" placeholder="Task title (or click Voice-to-Task)..." required>
+              <select id="tCategory">
+                <option value="Study">Study</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+              </select>
+              <select id="tPriority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <input type="date" id="tDate" required>
+              <button type="submit" id="tSubmitBtn" class="btn btn-blue">Add Task</button>
+              <button type="button" id="tCancelEdit" class="btn" style="display:none;" onclick="cancelTaskEdit()">Cancel</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="filter-bar">
+              <select id="tFilter" onchange="renderTasks()">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="done">Completed</option>
+              </select>
+              <select id="tCatFilter" onchange="renderTasks()">
+                <option value="all">All Categories</option>
+                <option value="Study">Study</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+              </select>
+              <input type="text" id="tSearch" placeholder="Search tasks..." oninput="renderTasks()">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Done</th>
+                    <th>Task</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Deadline</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="taskBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 3: GOAL MANAGEMENT (WITH MILESTONES)
+             ===================================================== -->
+        <section id="sec-goals" class="sec" style="display:none;">
+          <h1>Goal Management</h1>
+          <div class="card">
+            <form id="goalForm" class="row">
+              <input type="text" id="gTitle" placeholder="Goal title (e.g. Master JavaScript)..." required>
+              <select id="gType">
+                <option value="Personal">Personal</option>
+                <option value="Professional">Professional</option>
+              </select>
+              <input type="date" id="gDate" required>
+              <button type="submit" class="btn btn-blue">Create Goal</button>
+            </form>
+          </div>
+          <div id="goalList" class="grid-2"></div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 4: HABIT TRACKER (7-DAY CONSISTENCY)
+             ===================================================== -->
+        <section id="sec-habits" class="sec" style="display:none;">
+          <h1>Habit Tracker</h1>
+          <div class="card">
+            <form id="habitForm" class="row">
+              <input type="text" id="hName" placeholder="Habit name (e.g. Code 1 Hour, Morning Walk)..." required>
+              <select id="hFreq">
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+              </select>
+              <button type="submit" class="btn btn-blue">Add Habit</button>
+            </form>
+          </div>
+          <div id="habitList" class="grid-2"></div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 5: FINANCE MANAGER (₹ INR)
+             ===================================================== -->
+        <section id="sec-finance" class="sec" style="display:none;">
+          <h1>Finance Manager (₹ INR)</h1>
+
+          <div class="grid">
+            <div class="card stat-card"><small>Total Income</small><h2 id="fIncome" class="green">₹0</h2></div>
+            <div class="card stat-card"><small>Total Expense</small><h2 id="fExpense" class="red">₹0</h2></div>
+            <div class="card stat-card"><small>Remaining Balance</small><h2 id="fBalance">₹0</h2></div>
+            <div class="card stat-card"><small>Highest Spending</small><h2 id="fTopCat">None</h2></div>
+          </div>
+
+          <div class="card">
+            <h3>Monthly Budget Tracker</h3>
+            <form id="budgetForm" class="row" style="margin-bottom:10px;">
+              <input type="number" id="bInput" min="0" placeholder="Monthly Budget (₹)" required>
+              <button type="submit" class="btn btn-blue">Update Budget</button>
+            </form>
+            <div class="bar-bg"><div id="budgetBarFill" class="bar-fill" style="width:0%;"></div></div>
+            <p id="budgetText" style="margin-top:6px;"></p>
+            <div id="budgetAlert" class="alert-box" style="display:none;">⚠️ Warning: You have exceeded your monthly budget!</div>
+          </div>
+
+          <div class="card">
+            <h3>Add Transaction</h3>
+            <form id="txForm" class="row">
+              <select id="txType">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+              <input type="text" id="txName" placeholder="Description (e.g. Canteen Lunch)..." required>
+              <select id="txCat">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Bills">Bills</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Study">Study</option>
+                <option value="Salary">Salary</option>
+                <option value="Other">Other</option>
+              </select>
+              <input type="number" id="txAmt" min="1" step="0.01" placeholder="Amount (₹)" required>
+              <button type="submit" class="btn btn-blue">Add Entry</button>
+            </form>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Spending by Category</h3>
+              <div id="catBars"></div>
+            </div>
+            <div class="card">
+              <h3>Recent Transactions</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
+                  <tbody id="txBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 6: SMART AI SCANNER (BILL & NOTES)
+             ===================================================== -->
+        <section id="sec-scanner" class="sec" style="display:none;">
+          <h1>Smart AI Scanner</h1>
+
+          <div class="card">
+            <div class="scanner-tabs">
+              <button type="button" id="scanModeBill" class="btn btn-blue" onclick="setScannerMode('bill')">🧾 Mode 1: Bill / Receipt Scanner</button>
+              <button type="button" id="scanModeNotes" class="btn" onclick="setScannerMode('notes')">📝 Mode 2: Notes / To-Do Scanner</button>
+            </div>
+            <p id="scanModeDesc" class="muted" style="margin:10px 0;">Upload a bill or capture a photo to extract ₹ amount, merchant, and category into Finance.</p>
+
+            <div class="scanner-controls">
+              <label class="btn" style="cursor:pointer;">
+                📁 Upload Image
+                <input type="file" id="scanFileInput" accept="image/*" style="display:none;" onchange="handleScanFile(event)">
+              </label>
+              <button type="button" class="btn" onclick="startCamera()">📷 Open Camera</button>
+              <button type="button" id="captureBtn" class="btn btn-blue" style="display:none;" onclick="captureCamera()">📸 Capture Photo</button>
+              <button type="button" id="stopCamBtn" class="btn" style="display:none;" onclick="stopCamera()">✕ Stop Camera</button>
+            </div>
+
+            <div class="scanner-media">
+              <video id="scanVideo" autoplay playsinline style="display:none;"></video>
+              <canvas id="scanCanvas" style="display:none;"></canvas>
+              <img id="scanPreviewImg" alt="Scan preview" style="display:none;">
+            </div>
+
+            <div class="scanner-actions">
+              <button type="button" id="runScanBtn" class="btn btn-blue" onclick="runGeminiScan(false)">✨ Scan with Gemini Vision</button>
+              <button type="button" id="runDemoScanBtn" class="btn" onclick="runGeminiScan(true)">🧪 Run Demo Scan (No Key Needed)</button>
+            </div>
+          </div>
+
+          <div id="scanResultBox" class="card" style="display:none;">
+            <h3 id="scanResultTitle">Extracted Data</h3>
+            <div id="scanResultContent"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 7: AI LIFE ASSISTANT (GEMINI + REAL DATA)
+             ===================================================== -->
+        <section id="sec-ai" class="sec" style="display:none;">
+          <div class="sec-head">
+            <h1>AI Life Assistant</h1>
+            <span id="aiKeyStatus" class="status-badge">Offline Data Mode</span>
+          </div>
+
+          <div class="card">
+            <h3>Quick AI Insights (Reads Your Real localStorage Data)</h3>
+            <div class="quick-actions" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-blue btn-sm" onclick="askAI('Generate Today\'s Plan')">📅 Generate Today's Plan</button>
+              <button type="button" class="btn btn-sm" onclick="askAI('Prioritize My Tasks')">⚡ Prioritize My Tasks</button>
+              <button type="button" class="btn btn-sm" onclick="askAI('Analyze My Spending')">💸 Analyze My Spending</button>
+              <button type="button" class="btn btn-sm" onclick="askAI('Weekly Productivity Summary')">📊 Weekly Productivity Summary</button>
+            </div>
+
+            <div id="aiChatLog" class="chat-log"></div>
+
+            <form id="aiForm" class="row" style="margin-top:12px;">
+              <input type="text" id="aiInput" placeholder="Ask anything about your tasks, goals, habits, or ₹ budget..." required>
+              <button type="submit" id="aiSendBtn" class="btn btn-blue">Send</button>
+              <button type="button" class="btn" onclick="clearAIChat()">Clear</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 8: ANALYTICS PAGE (CHART.JS CDN)
+             ===================================================== -->
+        <section id="sec-analytics" class="sec" style="display:none;">
+          <h1>Productivity &amp; Expense Analytics</h1>
+          <div id="chartOfflineNote" class="card" style="display:none;">
+            <p class="muted">Chart.js CDN could not load (check your internet connection). Basic data totals are still active in Dashboard and Finance.</p>
+          </div>
+          <div class="grid-2">
+            <div class="card chart-card">
+              <h3>💸 Expense Breakdown (₹)</h3>
+              <div class="chart-box"><canvas id="expenseChart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <h3>✅ Task Completion by Category</h3>
+              <div class="chart-box"><canvas id="taskChart"></canvas></div>
+            </div>
+          </div>
+          <div class="card chart-card" style="margin-top:16px;">
+            <h3>🔥 7-Day Habit Consistency</h3>
+            <div class="chart-box"><canvas id="habitChart"></canvas></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             MODULE 9: SETTINGS PAGE
+             ===================================================== -->
+        <section id="sec-settings" class="sec" style="display:none;">
+          <h1>Settings &amp; Configuration</h1>
+
+          <div class="grid-2">
+            <!-- Profile Settings -->
+            <div class="card">
+              <h3>👤 User Profile</h3>
+              <form id="profileForm">
+                <label for="sName">Display Name</label>
+                <input type="text" id="sName" required>
+                <label for="sEmail">Email Address</label>
+                <input type="email" id="sEmail" required>
+                <button type="submit" class="btn btn-blue">Save Profile</button>
+              </form>
+            </div>
+
+            <!-- Theme & Data Backup -->
+            <div class="card">
+              <h3>🎨 Theme &amp; Data Management</h3>
+              <p class="muted" style="margin-bottom:10px;">Switch between Light &amp; Dark mode, export a JSON backup, or reset sample demo data.</p>
+              <div class="quick-actions" style="margin-bottom:14px;">
+                <button type="button" class="btn" onclick="setTheme('light')">☀️ Light Theme</button>
+                <button type="button" class="btn" onclick="setTheme('dark')">🌙 Dark Theme</button>
+              </div>
+              <div class="quick-actions">
+                <button type="button" class="btn btn-blue" onclick="exportAllData()">📥 Export Data (JSON)</button>
+                <button type="button" class="btn btn-red" onclick="resetSampleData()">🔄 Reset Demo Data</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Gemini API Key Card -->
+          <div class="card" style="margin-top:16px;">
+            <h3>🔑 Google Gemini API Key (For AI Assistant &amp; Smart Scanner)</h3>
+            <p class="muted" style="margin-bottom:10px;">Stored locally in your browser's <code>localStorage</code>. Without a key, both AI Assistant and Smart Scanner still work in built-in local/demo mode.</p>
+            <form id="apiKeyForm" class="row" style="margin-bottom:10px;">
+              <input type="password" id="sApiKey" placeholder="Paste your Gemini API key (AIza...)...">
+              <button type="button" class="btn" onclick="toggleApiKeyVisibility()">👁 Show</button>
+              <button type="submit" class="btn btn-blue">Save API Key</button>
+              <button type="button" class="btn" onclick="testGeminiKey()">Test Key</button>
+              <button type="button" class="btn btn-red" onclick="clearGeminiKey()">Clear</button>
+            </form>
+            <details class="api-guide">
+              <summary>How to get a free Google Gemini API Key?</summary>
+              <ol>
+                <li>Visit <b>aistudio.google.com</b> and sign in with your Google account.</li>
+                <li>Click <b>Get API key</b> &rarr; <b>Create API key</b>.</li>
+                <li>Copy the key and paste it into the field above, then click <b>Save API Key</b>.</li>
+              </ol>
+            </details>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+      <button type="button" onclick="showSection('dashboard')" id="mnav-dashboard"><span>📊</span><small>Home</small></button>
+      <button type="button" onclick="showSection('tasks')" id="mnav-tasks"><span>✅</span><small>Tasks</small></button>
+      <button type="button" onclick="showSection('scanner')" id="mnav-scanner"><span>📷</span><small>Scan</small></button>
+      <button type="button" onclick="showSection('ai')" id="mnav-ai"><span>🤖</span><small>AI</small></button>
+      <button type="button" onclick="toggleMobileSidebar(true)"><span>☰</span><small>More</small></button>
+    </nav>
   </div>
 
   <script src="script.js"></script>
