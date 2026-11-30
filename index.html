@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeOS AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. LANDING PAGE -->
+  <div id="landingPage">
+    <nav class="navbar">
+      <b class="logo">LifeOS AI</b>
+      <div>
+        <button class="btn" onclick="showPage('login')">Login</button>
+        <button class="btn btn-blue" onclick="demoLogin()">Try Demo</button>
+      </div>
+    </nav>
+
+    <div class="hero">
+      <h1>Manage Tasks, Goals, Habits &amp; Budget in One Place</h1>
+      <p>A simple personal productivity web app built with HTML, CSS, and JavaScript.</p>
+      <button class="btn btn-blue" onclick="showPage('login')">Get Started</button>
+      <button class="btn" onclick="demoLogin()">Open Demo</button>
+    </div>
+
+    <div class="landing-cards">
+      <div class="card"><h3>📊 Dashboard</h3><p>Daily summary of your work, habits, and money.</p></div>
+      <div class="card"><h3>✅ Tasks</h3><p>Add tasks with priority and deadlines.</p></div>
+      <div class="card"><h3>🎯 Goals</h3><p>Track personal goals with progress bars.</p></div>
+      <div class="card"><h3>🔥 Habits</h3><p>Check off daily habits and build streaks.</p></div>
+      <div class="card"><h3>💰 Finance</h3><p>Log income, expenses, and monthly budget.</p></div>
+      <div class="card"><h3>🤖 AI Assistant</h3><p>Smart suggestions based on your real data.</p></div>
+    </div>
+  </div>
+
+  <!-- 2. LOGIN PAGE -->
+  <div id="loginPage" class="center-box" style="display:none;">
+    <div class="card" style="width:360px;">
+      <h2 style="margin-bottom:10px;">Login to LifeOS AI</h2>
+      <form id="loginForm">
+        <label>Your Name</label>
+        <input type="text" id="userNameInput" placeholder="e.g. Shaurya" required>
+        <label>Email</label>
+        <input type="email" id="userEmailInput" placeholder="you@example.com" required>
+        <button type="submit" class="btn btn-blue" style="width:100%; margin-top:10px;">Enter App</button>
+      </form>
+      <button class="btn" style="width:100%; margin-top:8px;" onclick="demoLogin()">Quick Demo Login</button>
+      <p style="text-align:center; margin-top:10px;"><a href="#" onclick="showPage('landing'); return false;">Back to Home</a></p>
+    </div>
+  </div>
+
+  <!-- 3. MAIN APP WITH SIDEBAR -->
+  <div id="appPage" class="app-box" style="display:none;">
+    <aside class="sidebar">
+      <div>
+        <h2 class="logo" style="margin-bottom:16px;">LifeOS AI</h2>
+        <a href="#" id="link-dashboard" onclick="showPage('dashboard'); return false;">📊 Dashboard</a>
+        <a href="#" id="link-tasks" onclick="showPage('tasks'); return false;">✅ Tasks</a>
+        <a href="#" id="link-goals" onclick="showPage('goals'); return false;">🎯 Goals</a>
+        <a href="#" id="link-habits" onclick="showPage('habits'); return false;">🔥 Habits</a>
+        <a href="#" id="link-finance" onclick="showPage('finance'); return false;">💰 Finance</a>
+        <a href="#" id="link-ai" onclick="showPage('ai'); return false;">🤖 AI Assistant</a>
+      </div>
+      <div>
+        <button class="btn" style="width:100%; margin-bottom:6px;" onclick="resetSampleData()">Reset Demo</button>
+        <button class="btn" style="width:100%;" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="sec">
+        <h1 id="welcomeText">Welcome!</h1>
+        <div class="grid">
+          <div class="card"><small>Pending Tasks</small><h2 id="dTasks">0</h2></div>
+          <div class="card"><small>Habits Done Today</small><h2 id="dHabits">0/0</h2></div>
+          <div class="card"><small>Avg Goal Progress</small><h2 id="dGoals">0%</h2></div>
+          <div class="card"><small>Balance</small><h2 id="dBalance">₹0</h2></div>
+        </div>
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <button class="btn btn-blue" onclick="showPage('tasks')">+ Add Task</button>
+          <button class="btn" onclick="showPage('goals')">+ Add Goal</button>
+          <button class="btn" onclick="showPage('habits')">Log Habit</button>
+          <button class="btn" onclick="showPage('finance')">+ Add Expense</button>
+          <button class="btn" onclick="showPage('ai')">Ask AI</button>
+        </div>
+        <div class="card">
+          <h3>Upcoming Tasks</h3>
+          <ul id="dashTaskList" class="simple-list"></ul>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section id="sec-tasks" class="sec" style="display:none;">
+        <h1>Task Manager</h1>
+        <div class="card">
+          <form id="taskForm" class="row">
+            <input type="text" id="tTitle" placeholder="Task name..." required>
+            <select id="tPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <input type="date" id="tDate" required>
+            <button type="submit" class="btn btn-blue">Add Task</button>
+          </form>
+        </div>
+        <div class="card">
+          <div style="margin-bottom:10px;">
+            <select id="tFilter" onchange="renderTasks()" style="width:auto;">
+              <option value="all">All Tasks</option>
+              <option value="pending">Pending</option>
+              <option value="done">Completed</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>Done</th><th>Task</th><th>Priority</th><th>Due Date</th><th>Action</th></tr></thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GOALS -->
+      <section id="sec-goals" class="sec" style="display:none;">
+        <h1>Goal Tracker</h1>
+        <div class="card">
+          <form id="goalForm" class="row">
+            <input type="text" id="gTitle" placeholder="Goal title..." required>
+            <input type="date" id="gDate" required>
+            <button type="submit" class="btn btn-blue">Add Goal</button>
+          </form>
+        </div>
+        <div id="goalList" class="grid"></div>
+      </section>
+
+      <!-- HABITS -->
+      <section id="sec-habits" class="sec" style="display:none;">
+        <h1>Habit Tracker</h1>
+        <div class="card">
+          <form id="habitForm" class="row">
+            <input type="text" id="hName" placeholder="Habit name (e.g. Walk 20 min)..." required>
+            <button type="submit" class="btn btn-blue">Add Habit</button>
+          </form>
+        </div>
+        <div id="habitList" class="grid"></div>
+      </section>
+
+      <!-- FINANCE -->
+      <section id="sec-finance" class="sec" style="display:none;">
+        <h1>Finance Manager</h1>
+        <div class="grid">
+          <div class="card"><small>Income</small><h2 id="fIncome" class="green">₹0</h2></div>
+          <div class="card"><small>Expense</small><h2 id="fExpense" class="red">₹0</h2></div>
+          <div class="card"><small>Balance</small><h2 id="fBalance">₹0</h2></div>
+          <div class="card"><small>Top Category</small><h2 id="fTopCat">None</h2></div>
+        </div>
+        <div class="card">
+          <form id="budgetForm" class="row" style="margin-bottom:12px;">
+            <input type="number" id="bInput" min="0" placeholder="Monthly Budget (₹)" required>
+            <button type="submit" class="btn">Save Budget</button>
+          </form>
+          <p id="budgetText"></p>
+        </div>
+        <div class="card">
+          <h3>Add Transaction</h3>
+          <form id="txForm" class="row">
+            <select id="txType">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+            <input type="text" id="txName" placeholder="Description..." required>
+            <select id="txCat">
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Bills">Bills</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Salary">Salary</option>
+              <option value="Other">Other</option>
+            </select>
+            <input type="number" id="txAmt" min="1" placeholder="Amount" required>
+            <button type="submit" class="btn btn-blue">Add</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Spending by Category</h3>
+          <div id="catBars"></div>
+        </div>
+        <div class="card">
+          <h3>Recent Transactions</h3>
+          <table>
+            <thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- AI ASSISTANT -->
+      <section id="sec-ai" class="sec" style="display:none;">
+        <h1>AI Life Assistant</h1>
+        <div class="card">
+          <h3>Smart Insights (From Your Real Data)</h3>
+          <div id="aiTips"></div>
+        </div>
+        <div class="card">
+          <h3>Ask Assistant</h3>
+          <div style="margin-bottom:8px;">
+            <button class="btn" onclick="askAI('plan')">Today's Plan</button>
+            <button class="btn" onclick="askAI('budget')">Check Budget</button>
+            <button class="btn" onclick="askAI('goals')">Check Goals</button>
+          </div>
+          <form id="aiForm" class="row">
+            <input type="text" id="aiInput" placeholder="Ask about your tasks, habits, goals, or budget..." required>
+            <button type="submit" class="btn btn-blue">Ask</button>
+          </form>
+          <p id="aiReply" class="reply-box"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
